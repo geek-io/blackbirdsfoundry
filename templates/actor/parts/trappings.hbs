@@ -1,0 +1,15 @@
+<h3 class="bb-section">Trappings <a class="bb-add" data-action="itemCreate" data-type="trapping"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="trapping" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+<table class="bb-table">
+  <thead><tr><th>Trapping</th><th>Category</th><th>Patronage</th><th>Qty</th><th></th></tr></thead>
+  <tbody>
+  {{#each trappings}}
+    <tr class="bb-item" data-item-id="{{id}}">
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemChat" data-tooltip="{{system.effect}}">{{name}}</a></td>
+      <td>{{system.category}}</td>
+      <td>{{system.patronage}}</td>
+      <td class="bb-qty"><a data-action="adjustQuantity" data-delta="-1">−</a>{{system.quantity}}<a data-action="adjustQuantity" data-delta="1">+</a></td>
+      <td class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></td>
+    </tr>
+  {{else}}<tr><td colspan="5" class="bb-empty">Pockets empty but for lint and regret.</td></tr>{{/each}}
+  </tbody>
+</table>

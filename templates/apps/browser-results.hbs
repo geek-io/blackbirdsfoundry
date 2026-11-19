@@ -1,0 +1,23 @@
+<section class="bb-browser-results">
+  <header class="bb-browser-head">
+    <span><strong>{{total}}</strong> found{{#if more}} · showing {{results.length}}{{/if}}{{#if canGive}} · Give goes to <strong>{{recipient}}</strong>{{/if}}</span>
+    {{#if canImport}}<button type="button" data-action="importAll" {{#unless total}}disabled{{/unless}} data-tooltip="Import every result into the world, keeping the compendium folders"><i class="fa-solid fa-file-import"></i> Import all {{total}}</button>{{/if}}
+  </header>
+  <ol class="bb-browser-list">
+    {{#each results}}
+    <li class="bb-browser-row" data-uuid="{{uuid}}" data-kind="{{kind}}" data-tooltip="Drag onto a sheet or the sidebar">
+      <img src="{{img}}" alt="" loading="lazy">
+      <div class="bb-browser-main">
+        <a class="bb-browser-name" data-action="open">{{name}}</a>
+        <span class="bb-browser-folder">{{packLabel}}{{#if folder}} · {{folder}}{{/if}}</span>
+      </div>
+      <div class="bb-browser-tags"><span class="bb-tag bb-type">{{typeLabel}}</span>{{#each tags}}<span class="bb-tag">{{this}}</span>{{/each}}</div>
+      <div class="bb-controls">
+        {{#if ../canGive}}<a data-action="give" data-tooltip="Give to {{../recipient}}"><i class="ra ra-hand"></i></a>{{/if}}
+        {{#if ../canImport}}<a data-action="importOne" data-tooltip="Import into the world"><i class="fa-solid fa-file-import"></i></a>{{/if}}
+      </div>
+    </li>
+    {{else}}<li class="bb-empty">Nothing in the compendiums answers to that.</li>{{/each}}
+  </ol>
+  {{#if more}}<button type="button" class="bb-browser-more" data-action="more">Show more</button>{{/if}}
+</section>

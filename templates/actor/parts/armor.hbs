@@ -1,0 +1,16 @@
+<h3 class="bb-section">Armor &amp; Shields <small>armor adds {{system.armorDT}} to the Damage Threshold</small> <a class="bb-add" data-action="itemCreate" data-type="armor"><i class="ra ra-health"></i></a> <a class="bb-add" data-action="itemCreate" data-type="shield" data-tooltip="New shield"><i class="ra ra-heavy-shield"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="armor,shield" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+<table class="bb-table">
+  <thead><tr><th></th><th>Armor</th><th>DT</th><th>Qualities</th><th>Wheel</th><th></th></tr></thead>
+  <tbody>
+  {{#each armor}}
+    <tr class="bb-item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
+      <td><a data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Worn{{else}}Carried{{/if}}"><i class="ra {{#if system.equipped}}ra-vest{{else}}ra-ammo-bag{{/if}}"></i></a></td>
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemChat">{{name}}</a> <small>{{kind}}</small></td>
+      <td>+{{system.damageThreshold}}</td>
+      <td class="bb-qualities">{{bbQualities system.qualities}}</td>
+      <td><a data-action="setDegradation" data-tooltip="{{wheelTip}}<br><em>Click to worsen; cycles back to Pristine.</em>">{{degradation}}</a></td>
+      <td class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></td>
+    </tr>
+  {{else}}<tr><td colspan="6" class="bb-empty">No armor. Even the most bookish theurge would be wise to wear gambeson.</td></tr>{{/each}}
+  </tbody>
+</table>

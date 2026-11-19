@@ -1,0 +1,29 @@
+{
+  "TYPES": {
+    "Actor": {
+      "blackbird": "Blackbird",
+      "worldbeing": "Antagonist"
+    },
+    "Item": {
+      "weapon": "Weapon",
+      "armor": "Armor",
+      "shield": "Shield",
+      "trapping": "Trapping",
+      "talent": "Talent",
+      "technique": "Technique",
+      "boon": "Boon",
+      "bane": "Bane",
+      "ancestry": "Ancestry",
+      "path": "Path",
+      "alignment": "Alignment",
+      "vitiation": "Vitiation",
+      "spell": "Wortcunning Spell",
+      "outsider": "Outsider",
+      "trait": "Trait",
+      "injury": "Injury"
+    }
+  },
+  "BB": {
+    "NotEnoughAP": "{name} has only {ap} AP left — {label} needs {cost}."
+  }
+}

@@ -1,0 +1,265 @@
+<div class="bb-actor-sheet">
+  <header class="bb-header">
+    <img class="bb-portrait" src="{{actor.img}}" data-edit="img" data-action="editImage" alt="{{actor.name}}">
+    <div class="bb-header-main">
+      <input class="bb-name" type="text" name="name" value="{{actor.name}}" placeholder="Name of the Blackbird">
+      <div class="bb-header-row">
+        <label>Ancestry <select name="system.ancestry">{{selectOptions ancestryOptions selected=system.ancestry}}</select></label>
+        <label>Lineage <input type="text" name="system.lineage" value="{{system.lineage}}" placeholder="House, element or court"></label>
+        <label>Tier <select name="system.tier" data-dtype="Number">{{#each tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      </div>
+      <div class="bb-header-row">
+        <span class="bb-chip">Path: <strong>{{currentPathLabel}}</strong></span>
+        <span class="bb-chip">RP <strong>{{system.rp.available}}</strong> of {{system.rp.earned}}</span>
+        <span class="bb-chip">Talent slots {{slottedTalents}}/{{slots.talents}} · Technique slots {{slottedTechniques}}/{{slots.techniques}} · <span data-tooltip="The Accouterment Slot holds one Weapon, Outsider or Servitor Technique.">Accouterment {{slottedAccouterment}}/{{slots.accouterment}}</span></span>
+      </div>
+    </div>
+    <div class="bb-fate-coin {{fateState}}" data-tooltip="Fate amulet">
+      <span class="bb-fate-amulet"></span>
+      <span class="bb-fate-face">{{#if (eq fateState "ready")}}Fate{{else if (eq fateState "spent")}}Spent{{else if (eq fateState "sealed")}}Sealed{{else}}Fateless{{/if}}</span>
+      {{#if (eq fateState "ready")}}<a data-action="spendFate" class="bb-link">Spend</a>{{/if}}
+      {{#if (eq fateState "spent")}}<a data-action="reclaimFate" class="bb-link" data-tooltip="At the end of a Weaving: flip once, then twice, then thrice">Reclaim</a><small>{{system.fate.weavingsSpent}} weaving(s)</small>{{/if}}
+    </div>
+  </header>
+
+  <nav class="bb-tabs">
+    <a data-action="bbTab" data-tab="main">Attributes &amp; Skills</a>
+    <a data-action="bbTab" data-tab="combat">Combat</a>
+    <a data-action="bbTab" data-tab="abilities">Talents &amp; Techniques</a>
+    <a data-action="bbTab" data-tab="theurgy">Theurgy</a>
+    <a data-action="bbTab" data-tab="trappings">Trappings</a>
+    <a data-action="bbTab" data-tab="identity">Fate &amp; Identity</a>
+    <a data-action="bbTab" data-tab="notes">Notes</a>
+  </nav>
+
+  {{!-- ============================ MAIN ============================ --}}
+  <section class="bb-tab-body" data-tab="main">
+    <div class="bb-attributes">
+      {{#each attributes}}
+      <div class="bb-attribute {{#if unlocked}}unlocked{{/if}}">
+        <a class="bb-attr-name" data-action="rollAttribute" data-attribute="{{key}}" data-tooltip="Roll {{label}}">{{label}}</a>
+        <span class="bb-lock {{#if unlocked}}open{{/if}}" data-tooltip="{{#if unlocked}}Unlocked by your Path{{else}}Locked — no Path you walk unlocks it{{/if}}: Bonus Advance costs {{advCost}} RP at this Tier ({{advances}}/{{advMax}})"><i class="fa-solid {{#if unlocked}}fa-lock-open{{else}}fa-lock{{/if}}"></i> {{advCost}} RP</span>
+        <input type="number" name="system.attributes.{{key}}.value" value="{{source.value}}" min="0" max="200">
+        <div class="bb-attr-bonus" data-tooltip="Primary Attribute Bonus [{{abbr}}]: tens digit + Ancestral Modifier + Bonus Advances">[{{abbr}}] <strong>{{bonus}}</strong></div>
+        <div class="bb-attr-mods">
+          <label data-tooltip="Ancestral Modifier">Anc <input type="number" name="system.attributes.{{key}}.ancestry" value="{{source.ancestry}}" min="-9" max="9"></label>
+          <label data-tooltip="Bonus Advances ({{#if unlocked}}unlocked: 1 RP × Tier{{else}}locked: 2 RP × Tier{{/if}}). Typing here changes no RP.">Adv <input type="number" name="system.attributes.{{key}}.advances" value="{{source.advances}}" min="0" max="6"></label>
+          <a class="bb-buy" data-action="buyAdvance" data-attribute="{{key}}" data-tooltip="Buy a Bonus Advance for {{advCost}} RP (Shift-click: no RP)"><i class="fa-solid fa-plus"></i></a>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="bb-secondary">
+      <div class="bb-stat"><span>Damage Threshold</span><strong>{{dt.base}}</strong><small>({{dt.two}}/{{dt.three}}/{{dt.slain}})</small></div>
+      <div class="bb-stat"><span>Peril Threshold</span><strong>{{pt.base}}</strong><small>({{pt.two}}/{{pt.three}}/{{pt.slain}})</small></div>
+      <div class="bb-stat"><span>Initiative</span><strong>{{system.initiative}}</strong><small>[PB] + 3</small></div>
+      <div class="bb-stat"><span>Movement</span><strong>{{system.movement}}</strong><small>strides</small></div>
+      <div class="bb-stat"><span>Skill improvements</span><strong>{{system.skillsImproved}}/{{system.maxSkillImprovements}}</strong><small>this Tier</small></div>
+      <div class="bb-stat" data-tooltip="Your local tongue, plus additional languages by [FB] (Errata 1.3.1)"><span>Languages</span><strong>1+{{system.languageCount}}</strong><small>local + by [FB]</small></div>
+    </div>
+
+    <div class="bb-skills">
+      {{#each skillColumns}}
+      <table class="bb-skill-table">
+        <thead><tr><th>Skill</th><th></th><th></th><th>Ranks</th><th>Chance</th></tr></thead>
+        <tbody>
+        {{#each this}}
+          <tr class="{{#if unlocked}}unlocked{{/if}} {{#if untrained}}untrained{{/if}}">
+            <td><a data-action="rollSkill" data-skill="{{key}}" data-tooltip="{{#if special}}Special Skill — Flip to Fail without Ranks{{else}}Common Skill{{/if}}{{#if unlocked}} · unlocked by your Path{{/if}}">{{label}}{{#if special}}<sup>✦</sup>{{/if}}</a></td>
+            <td class="bb-abbr">{{attrAbbr}}</td>
+            <td class="bb-lock {{#if unlocked}}open{{/if}}" data-tooltip="{{#if unlocked}}Unlocked{{else}}Locked{{/if}}: a Skill Rank costs {{rankCost}} RP at this Tier"><i class="fa-solid {{#if unlocked}}fa-lock-open{{else}}fa-lock{{/if}}"></i>{{rankCost}}</td>
+            <td class="bb-pips">{{#each pips}}<a class="bb-pip {{#if filled}}filled{{/if}} {{#if ignored}}ignored{{/if}}" data-action="setRank" data-skill="{{../key}}" data-rank="{{n}}"></a>{{/each}}</td>
+            <td class="bb-chance"><a data-action="rollSkill" data-skill="{{key}}">{{base}}%</a></td>
+          </tr>
+        {{/each}}
+        </tbody>
+      </table>
+      {{/each}}
+    </div>
+    <p class="bb-legend">✦ Special Skill · <i class="fa-solid fa-lock-open"></i> unlocked by a Path you walk (1 RP × Tier) · <i class="fa-solid fa-lock"></i> locked (2 RP × Tier) · clicking a pip buys or refunds Ranks with RP ({{system.rp.available}} RP left; Shift-click to skip RP) · struck pips are ignored for Peril.</p>
+  </section>
+
+  {{!-- ============================ COMBAT ============================ --}}
+  <section class="bb-tab-body" data-tab="combat">
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/tracks.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/geas.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/rules15.hbs"}}
+
+    <div class="bb-ap-row">
+      <span class="bb-ap-label">Action Points</span>
+      <a data-action="adjustAP" data-delta="-1" class="bb-ap-btn">−</a>
+      <span class="bb-ap">{{#each (bbRange system.ap.max)}}<i class="bb-ap-pip {{#if (lt this ../system.ap.value)}}full{{/if}}"></i>{{/each}}<strong>{{system.ap.value}}</strong>/<input type="number" name="system.ap.max" value="{{system.ap.max}}" min="0" max="9"></span>
+      <a data-action="adjustAP" data-delta="1" class="bb-ap-btn">+</a>
+      <a data-action="fortuneAP" class="bb-link" data-tooltip="Spend 1 Fortune for +1 AP this Turn">+1 AP (Fortune)</a>
+      <a data-action="rekindle" class="bb-button"><i class="ra ra-fire"></i> Rekindling</a>
+    </div>
+
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/conditions.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/weapons.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/armor.hbs"}}
+
+    <h3 class="bb-section">Injuries <a class="bb-add" data-action="itemCreate" data-type="injury"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="injury" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+    <ul class="bb-list">
+      {{#each injuries}}
+      <li class="bb-item" data-item-id="{{id}}">
+        <img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a>
+        <span class="bb-tag severity-{{system.severity}}">{{system.severity}}</span>
+        <label class="bb-inline"><input type="checkbox" data-item-field="system.recuperating" {{checked system.recuperating}}> Recuperating</label>
+        <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
+      </li>
+      {{else}}<li class="bb-empty">Unscathed — for now.</li>{{/each}}
+    </ul>
+  </section>
+
+  {{!-- ============================ ABILITIES ============================ --}}
+  <section class="bb-tab-body" data-tab="abilities">
+    <h3 class="bb-section">Talents <small>{{slottedTalents}} of {{slots.talents}} slotted</small> <a class="bb-add" data-action="itemCreate" data-type="talent"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="talent" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+    <ul class="bb-list bb-cards">
+      {{#each talents}}
+      <li class="bb-item bb-ability-card {{#if system.slotted}}slotted{{/if}}" data-item-id="{{id}}">
+        <div class="bb-card-head">
+          <a class="bb-slot" data-action="toggleSlot" data-tooltip="{{#if system.slotted}}Unslot{{else}}Slot{{/if}}"><i class="ra {{#if system.slotted}}ra-quill-ink{{else}}ra-feather-wing{{/if}}"></i></a>
+          <a class="bb-item-name" data-action="itemChat">{{name}}</a>
+          <span class="bb-tag">{{system.prerequisite}}</span>
+          <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
+        </div>
+      </li>
+      {{else}}<li class="bb-empty">Drag Talents here from the compendium.</li>{{/each}}
+    </ul>
+
+    <h3 class="bb-section">Techniques <small>{{slottedTechniques}} of {{slots.techniques}} slotted · Accouterment {{slottedAccouterment}}/{{slots.accouterment}}</small> <a class="bb-add" data-action="itemCreate" data-type="technique"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="technique" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+    <ul class="bb-list bb-cards">
+      {{#each techniques}}
+      <li class="bb-item bb-ability-card {{#if system.slotted}}slotted{{/if}} {{#if system.extinguished}}extinguished{{/if}}" data-item-id="{{id}}">
+        <div class="bb-card-head">
+          <a class="bb-slot" data-action="toggleSlot" data-tooltip="{{#if system.slotted}}Unslot{{else}}Slot{{/if}}"><i class="ra {{#if system.slotted}}ra-quill-ink{{else}}ra-feather-wing{{/if}}"></i></a>
+          <a class="bb-item-name" data-action="itemChat">{{name}}</a>
+          <span class="bb-tag">{{system.prerequisite}}</span>
+          <a class="bb-tag bb-ext" data-action="toggleExtinguish" data-tooltip="Mark as Extinguished / Rekindled">{{#if system.extinguished}}Extinguished{{else}}Kindled{{/if}}</a>
+          <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
+        </div>
+        {{#if system.slotted}}
+        <ol class="bb-abilities">
+          {{#each system.abilities}}
+          <li class="{{#if extinguish}}extinguish{{/if}}">
+            <a data-action="useAbility" data-index="{{@index}}" data-tooltip="{{text}}">✠ {{name}}</a> <small>{{cost}}{{#if type}} · {{type}}{{/if}}</small>
+          </li>
+          {{/each}}
+        </ol>
+        {{/if}}
+      </li>
+      {{else}}<li class="bb-empty">Drag Techniques here from the compendium.</li>{{/each}}
+    </ul>
+  </section>
+
+  {{!-- ============================ THEURGY ============================ --}}
+  <section class="bb-tab-body" data-tab="theurgy">
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/theurgy.hbs"}}
+  </section>
+
+  {{!-- ============================ TRAPPINGS ============================ --}}
+  <section class="bb-tab-body" data-tab="trappings">
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/weapons.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/armor.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/trappings.hbs"}}
+  </section>
+
+  {{!-- ============================ IDENTITY ============================ --}}
+  <section class="bb-tab-body" data-tab="identity">
+    <div class="bb-two-col">
+      <div>
+        <h3 class="bb-section">Fate &amp; Fortune</h3>
+        <div class="bb-grid-form">
+          <label>Holds Fate <input type="checkbox" name="system.fate.has" {{checked system.fate.has}}></label>
+          <label>Fate spent <input type="checkbox" name="system.fate.spent" {{checked system.fate.spent}}></label>
+          <label>Sealed (jötunnkin) <input type="checkbox" name="system.fate.sealed" {{checked system.fate.sealed}}></label>
+          <label>Weavings spent <input type="number" name="system.fate.weavingsSpent" value="{{system.fate.weavingsSpent}}" min="0"></label>
+        </div>
+
+        <h3 class="bb-section">Paths walked</h3>
+        <div class="bb-grid-form">
+          {{#each pathRows}}
+          <label>{{label}} <select name="system.paths.{{key}}">{{selectOptions ../pathOptions selected=value}}</select></label>
+          {{/each}}
+        </div>
+        <p class="bb-legend">Drop a Path from the compendium to set the Path for the current Tier.</p>
+
+        <h3 class="bb-section">Reward Points</h3>
+        <div class="bb-grid-form">
+          <label>Earned <input type="number" name="system.rp.earned" value="{{system.rp.earned}}" min="0"></label>
+          <label>Spent <input type="number" name="system.rp.spent" value="{{system.rp.spent}}" min="0"></label>
+          <label>Available <strong class="bb-rp-available">{{system.rp.available}}</strong></label>
+          <label>Skills improved this Tier <input type="number" name="system.skillsImproved" value="{{system.skillsImproved}}" min="0"></label>
+        </div>
+
+        <h3 class="bb-section">Patronage <a class="bb-add" data-action="addPatron"><i class="ra ra-health"></i></a></h3>
+        <ul class="bb-list">
+          {{#each patronage}}
+          <li class="bb-patron">
+            <input type="text" name="system.patronage.{{index}}.name" value="{{name}}">
+            <input type="number" name="system.patronage.{{index}}.level" value="{{level}}" min="0" max="10" data-tooltip="Patronage level">
+            <label class="bb-inline"><input type="checkbox" name="system.patronage.{{index}}.stewardship" {{checked stewardship}}> Stewardship</label>
+            <a data-action="removePatron" data-index="{{index}}"><i class="ra ra-cancel"></i></a>
+          </li>
+          {{else}}<li class="bb-empty">No patrons. Most Blackbirds begin alone.</li>{{/each}}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="bb-section">Alignment</h3>
+        {{#if alignmentItem}}
+        <div class="bb-alignment-item bb-item" data-item-id="{{alignmentItem.id}}">
+          <img src="{{alignmentItem.img}}" alt="">
+          <a class="bb-item-name" data-action="itemChat">{{alignmentItem.name}}</a>
+          <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
+          {{#if alignmentItem.system.harmony}}<p class="bb-align-text harmony"><b>Harmony:</b> {{alignmentItem.system.harmony}}</p>{{/if}}
+          {{#if alignmentItem.system.discord}}<p class="bb-align-text discord"><b>Discord:</b> {{alignmentItem.system.discord}}</p>{{/if}}
+        </div>
+        {{else}}
+        <input class="bb-wide" type="text" name="system.alignment.name" value="{{system.alignment.name}}" placeholder="e.g. Devotion &amp; Flexibility">
+        <p class="bb-legend">Drop an Alignment from the compendium here.</p>
+        {{/if}}
+        <div class="bb-alignment">
+          <div class="bb-align-row harmony"><span>Harmony</span>{{#each harmonyPips}}<i class="bb-align-pip {{#if filled}}filled{{/if}} {{#if revelation}}revelation{{/if}}">{{n}}</i>{{/each}}<input type="number" name="system.alignment.harmony" value="{{system.alignment.harmony}}" min="0" max="10"></div>
+          <div class="bb-align-row discord"><span>Discord</span>{{#each discordPips}}<i class="bb-align-pip {{#if filled}}filled{{/if}} {{#if revelation}}revelation{{/if}}">{{n}}</i>{{/each}}<input type="number" name="system.alignment.discord" value="{{system.alignment.discord}}" min="0" max="10"></div>
+        </div>
+        <div class="bb-grid-form">
+          <label>Harmonious Resonance <input type="number" name="system.alignment.resonanceHarmony" value="{{system.alignment.resonanceHarmony}}" min="0"></label>
+          <label>Discordant Resonance <input type="number" name="system.alignment.resonanceDiscord" value="{{system.alignment.resonanceDiscord}}" min="0"></label>
+        </div>
+        <a data-action="resolveResonance" class="bb-button"><i class="ra ra-libra"></i> Resolve Resonance (end of Weaving)</a>
+        <label class="bb-block">Revelations this Tier <input type="text" name="system.alignment.revelations" value="{{system.alignment.revelations}}"></label>
+        <label class="bb-block">Dooming <textarea name="system.dooming" rows="3">{{system.dooming}}</textarea></label>
+
+        <h3 class="bb-section">Boons <a class="bb-add" data-action="itemCreate" data-type="boon"><i class="ra ra-health"></i></a></h3>
+        <ul class="bb-list">
+          {{#each boons}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
+        </ul>
+        <h3 class="bb-section">Banes <a class="bb-add" data-action="itemCreate" data-type="bane"><i class="ra ra-health"></i></a></h3>
+        <ul class="bb-list">
+          {{#each banes}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
+        </ul>
+
+        <h3 class="bb-section">Particulars</h3>
+        <div class="bb-grid-form">
+          <label>Concept <input type="text" name="system.details.concept" value="{{system.details.concept}}"></label>
+          <label>Homeland <input type="text" name="system.details.homeland" value="{{system.details.homeland}}"></label>
+          <label>Age <input type="text" name="system.details.age" value="{{system.details.age}}"></label>
+          <label>Gender <input type="text" name="system.details.gender" value="{{system.details.gender}}"></label>
+          <label>Height <input type="text" name="system.details.height" value="{{system.details.height}}"></label>
+          <label>Weight <input type="text" name="system.details.weight" value="{{system.details.weight}}"></label>
+          <label class="span2">Languages <input type="text" name="system.languages" value="{{system.languages}}"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{!-- ============================ NOTES ============================ --}}
+  <section class="bb-tab-body" data-tab="notes">
+    <h3 class="bb-section">Biography</h3>
+    <prose-mirror name="system.biography" value="{{system.biography}}" toggled>{{{enriched.biography}}}</prose-mirror>
+    <h3 class="bb-section">Notes</h3>
+    <prose-mirror name="system.notes" value="{{system.notes}}" toggled>{{{enriched.notes}}}</prose-mirror>
+  </section>
+</div>

@@ -1,0 +1,20 @@
+<div class="bb-card bb-cm-card">
+  <header>
+    <img src="{{img}}" alt="">
+    <h3>{{#if draft.name}}{{draft.name}}{{else}}A nameless Blackbird{{/if}}</h3>
+    <span class="bb-sub">{{#if ancestry}}{{ancestry}}{{else}}No Ancestry yet{{/if}}{{#if path}} · {{path}}{{/if}}</span>
+  </header>
+  <div class="bb-cm-status {{statusKey}}"><i class="{{status.icon}}"></i> {{status.label}}</div>
+  {{#if draft.details.concept}}<p class="bb-cm-card-concept">{{draft.details.concept}}</p>{{/if}}
+  {{#if bonuses}}<div class="bb-cm-card-bonuses">{{#each bonuses}}<span><b>{{abbr}}</b> {{bonus}}</span>{{/each}}</div>{{/if}}
+  <div class="bb-cm-card-meta">
+    <span>{{rp.spent}}/{{rp.total}} RP</span>
+    {{#if errors}}<span class="error">{{errors}} to fix</span>{{/if}}{{#if warnings}}<span class="warn">{{warnings}} to check</span>{{/if}}
+    <span>Player: {{owner}}</span><span>Saved by {{savedBy}}</span>
+  </div>
+  {{#if note}}<blockquote class="bb-cm-card-note">{{note}}</blockquote>{{/if}}
+  <div class="bb-cm-card-buttons">
+    <button type="button" data-bb-cm="open"><i class="ra ra-quill-ink"></i> Open in Charactermancer</button>
+    {{#if (eq statusKey "exported")}}<button type="button" data-bb-cm="actor"><i class="ra ra-player"></i> Open Actor</button>{{/if}}
+  </div>
+</div>

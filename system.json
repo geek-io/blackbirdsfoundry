@@ -1,0 +1,300 @@
+{
+  "id": "blackbirdsfoundry",
+  "title": "Blackbirds RPG",
+  "description": "A Foundry VTT v14 game system for Blackbirds, the grim & perilous dark fantasy RPG powered by Zweihänder. d100 Skill tests, Fortune and Fate, the Damage and Peril Condition Tracks, Talents and Techniques, and the Vitiations of the Outsiders.",
+  "version": "0.6.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.369",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Dragos_kai"
+    }
+  ],
+  "esmodules": [
+    "scripts/entry-0.6.0.mjs"
+  ],
+  "styles": [
+    "styles/rpg-awesome.css",
+    "styles/blackbirds.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "documentTypes": {
+    "Actor": {
+      "blackbird": {
+        "htmlFields": [
+          "notes",
+          "biography"
+        ]
+      },
+      "worldbeing": {
+        "htmlFields": [
+          "notes",
+          "description"
+        ]
+      }
+    },
+    "Item": {
+      "weapon": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "armor": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "shield": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "trapping": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "talent": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "technique": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "boon": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "bane": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "ancestry": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "path": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "alignment": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "vitiation": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "spell": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "outsider": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "trait": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "injury": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
+  "packs": [
+    {
+      "name": "armory",
+      "label": "Armory · Weapons, Armor & Shields",
+      "path": "packs/armory",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "trappings",
+      "label": "Trappings · Patronage Goods",
+      "path": "packs/trappings",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "ancestries",
+      "label": "Ancestries, Boons & Banes",
+      "path": "packs/ancestries",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "fate",
+      "label": "Paths & Alignments",
+      "path": "packs/fate",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "talents",
+      "label": "Talents",
+      "path": "packs/talents",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "techniques",
+      "label": "Techniques & Afflictions",
+      "path": "packs/techniques",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "theurgy",
+      "label": "Theurgy · Outsiders, Vitiations & Wortcunning",
+      "path": "packs/theurgy",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "injuries",
+      "label": "Injuries",
+      "path": "packs/injuries",
+      "type": "Item",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "bestiary",
+      "label": "Bestiary · Antagonists",
+      "path": "packs/bestiary",
+      "type": "Actor",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "rules-codex",
+      "label": "Rules Codex & Errata",
+      "path": "packs/rules-codex",
+      "type": "JournalEntry",
+      "system": "blackbirdsfoundry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Blackbirds",
+      "sorting": "m",
+      "color": "#4d0a0a",
+      "packs": [],
+      "folders": [
+        {
+          "name": "The Blackbird",
+          "sorting": "m",
+          "color": "#3a2a1c",
+          "packs": [
+            "ancestries",
+            "fate",
+            "talents",
+            "techniques"
+          ]
+        },
+        {
+          "name": "Trappings",
+          "sorting": "m",
+          "color": "#3a2a1c",
+          "packs": [
+            "armory",
+            "trappings"
+          ]
+        },
+        {
+          "name": "The Od",
+          "sorting": "m",
+          "color": "#2a1b3a",
+          "packs": [
+            "theurgy"
+          ]
+        },
+        {
+          "name": "The Fateweaver",
+          "sorting": "m",
+          "color": "#1b1611",
+          "packs": [
+            "rules-codex",
+            "bestiary",
+            "injuries"
+          ]
+        }
+      ]
+    }
+  ],
+  "grid": {
+    "distance": 1,
+    "units": "strides"
+  },
+  "primaryTokenAttribute": "damage",
+  "secondaryTokenAttribute": "peril",
+  "url": "https://github.com/geek-io/blackbirdsfoundry",
+  "manifest": "https://github.com/geek-io/blackbirdsfoundry/releases/latest/download/system.json",
+  "download": "https://github.com/geek-io/blackbirdsfoundry/releases/download/v0.6.0/blackbirdsfoundry-0.6.0.zip",
+  "license": "LICENSE",
+  "readme": "README.md"
+}

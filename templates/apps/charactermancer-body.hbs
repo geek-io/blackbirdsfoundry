@@ -1,0 +1,342 @@
+<section class="bb-cm-body">
+{{#if (eq status "exported")}}<p class="bb-cm-banner"><i class="ra ra-player"></i> This Blackbird has been made flesh in the Actors tab. The draft is kept for the record and can no longer be changed.</p>
+{{else if (eq status "changes")}}<p class="bb-cm-banner changes"><i class="fa-solid fa-reply"></i> <strong>The Fateweaver asks for changes:</strong> {{draft.threading.notes}}</p>
+{{else if (eq status "review")}}<p class="bb-cm-banner"><i class="fa-solid fa-hourglass-half"></i> Submitted for the Fateweaver's review.{{#if isOwner}} You may still change it; save and submit again.{{/if}}</p>
+{{else if (eq status "approved")}}<p class="bb-cm-banner"><i class="fa-solid fa-check"></i> Approved by the Fateweaver{{#unless isGM}}, who will bring this Blackbird into the Actors tab{{/unless}}.</p>{{/if}}
+
+<fieldset class="bb-cm-fieldset" {{#unless canEdit}}disabled{{/unless}}>
+
+{{!-- 1. CONCEPT --}}
+{{#if is.concept}}
+<h2><i class="fa-solid fa-feather"></i> The Blackbird's Concept</h2>
+<p class="bb-cm-hint">Who were they before Fate touched them? None of this changes the rules; all of it changes the story.</p>
+<div class="bb-cm-concept">
+  <div class="bb-cm-portrait">
+    <img src="{{portrait}}" alt="" {{#if canBrowse}}data-action="pickImage" data-tooltip="Choose a portrait"{{/if}}>
+    {{#unless canBrowse}}<input type="text" name="img" value="{{draft.img}}" placeholder="Portrait image path or URL">{{/unless}}
+  </div>
+  <div class="bb-cm-grid two">
+    <label class="wide">Name <input type="text" name="name" value="{{draft.name}}" placeholder="The name they answer to" autofocus></label>
+    <label class="wide">Concept <input type="text" name="details.concept" value="{{draft.details.concept}}" placeholder="e.g. A defrocked gravedigger who owes the wrong god"></label>
+    <label>Gender <input type="text" name="details.gender" value="{{draft.details.gender}}"></label>
+    <label>Age <input type="text" name="details.age" value="{{draft.details.age}}"></label>
+    <label>Height <input type="text" name="details.height" value="{{draft.details.height}}"></label>
+    <label>Weight <input type="text" name="details.weight" value="{{draft.details.weight}}"></label>
+    <label>Homeland <input type="text" name="details.homeland" value="{{draft.details.homeland}}"></label>
+    <label>Languages <input type="text" name="languages" value="{{draft.languages}}" placeholder="The local tongue, and…"></label>
+    <label class="wide">Appearance <input type="text" name="details.appearance" value="{{draft.details.appearance}}" placeholder="Scars, bearing, the smell of them"></label>
+    <label class="wide">Personality, goals and backstory <textarea name="biography" rows="7" placeholder="What did they lose? What do they want? Who would they betray?">{{draft.biography}}</textarea></label>
+  </div>
+</div>
+{{/if}}
+
+{{!-- 2. ANCESTRY --}}
+{{#if is.ancestry}}
+<h2><i class="ra ra-player"></i> Ancestry</h2>
+<div class="bb-cm-cards">
+  {{#each ancestries}}
+  <div class="bb-cm-card-choice {{#if selected}}selected{{/if}}" data-action="ancestry" data-key="{{key}}">
+    <img src="{{img}}" alt="">
+    <h3>{{name}} <a class="bb-cm-info" data-action="openDoc" data-uuid="{{uuid}}" data-tooltip="Read"><i class="fa-solid fa-book-open"></i></a></h3>
+    <p class="bb-cm-small">{{modifierText}}</p>
+    <p class="bb-cm-small"><b>Boons:</b> {{boons}}</p>
+    <p class="bb-cm-small"><b>Banes:</b> {{banes}}</p>
+    {{#if fateless}}<p class="bb-cm-small bb-cm-warn">Fateless</p>{{/if}}
+  </div>
+  {{/each}}
+</div>
+
+{{#if base}}
+{{#if lineageLabel}}
+<h3>{{lineageLabel}}</h3>
+<select name="lineage" class="bb-cm-select">
+  <option value="">— choose a {{lineageLabel}} —</option>
+  {{#each lineages}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}{{#if text}} — {{text}}{{/if}}</option>{{/each}}
+</select>
+{{#if lineage}}<a class="bb-cm-info" data-action="openDoc" data-uuid="{{lineage.uuid}}"><i class="fa-solid fa-book-open"></i> Read {{lineage.name}}</a>{{/if}}
+{{/if}}
+
+<h3>Ancestral Modifiers</h3>
+{{#if (eq mode "all")}}<p class="bb-cm-hint">Choose <b>three</b> Bonuses for +1 and <b>three</b> for −1 ({{plusCount}}/3 and {{minusCount}}/3 chosen).</p>{{/if}}
+{{#if (eq mode "one")}}<p class="bb-cm-hint">The Ancestry sets four; choose <b>one more</b> Bonus for +1 and <b>one more</b> for −1 ({{plusCount}}/1 and {{minusCount}}/1).</p>{{/if}}
+{{#if (eq mode "lineage")}}<p class="bb-cm-hint">Set by the {{lineageLabel}}.</p>{{/if}}
+<table class="bb-cm-table bb-cm-mods">
+  <thead><tr>{{#each modRows}}<th>{{abbr}}</th>{{/each}}</tr></thead>
+  <tbody>
+    {{#if (or (eq mode "all") (eq mode "one"))}}
+    <tr>{{#each modRows}}<td>{{#if locked}}<span class="bb-cm-fixed">{{#if (gt fixed 0)}}+{{/if}}{{fixed}}</span>{{else}}<select name="mods.{{key}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</td>{{/each}}</tr>
+    {{/if}}
+    <tr class="bb-cm-total">{{#each modRows}}<td class="{{#if (gt total 0)}}plus{{else if (lt total 0)}}minus{{/if}}">{{#if (gt total 0)}}+{{/if}}{{total}}</td>{{/each}}</tr>
+  </tbody>
+</table>
+
+<div class="bb-cm-grid two">
+  <div>
+    <h3>Boons</h3>
+    <ul class="bb-cm-list">
+      {{#each innateBoons}}<li><a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">innate</span></li>{{/each}}
+    </ul>
+    {{#if boonChoices}}
+    <select name="boon" class="bb-cm-select"><option value="">— choose a Boon —</option>{{#each boonChoices}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    {{#if chosenBoon}}<a class="bb-cm-info" data-action="openDoc" data-uuid="{{chosenBoon.uuid}}"><i class="fa-solid fa-book-open"></i> Read {{chosenBoon.name}}</a>{{/if}}
+    {{/if}}
+  </div>
+  <div>
+    <h3>Banes</h3>
+    <ul class="bb-cm-list">
+      {{#each innateBanes}}<li><a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">innate</span></li>{{/each}}
+    </ul>
+    {{#if baneChoices}}
+    <select name="bane" class="bb-cm-select"><option value="">— choose a Bane —</option>{{#each baneChoices}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    {{#if chosenBane}}<a class="bb-cm-info" data-action="openDoc" data-uuid="{{chosenBane.uuid}}"><i class="fa-solid fa-book-open"></i> Read {{chosenBane.name}}</a>{{/if}}
+    {{/if}}
+  </div>
+</div>
+{{#if fateNote}}<p class="bb-cm-hint"><i class="ra ra-spiral-shell"></i> {{fateNote}}</p>{{/if}}
+{{/if}}
+{{/if}}
+
+{{!-- 3. ATTRIBUTES --}}
+{{#if is.attributes}}
+<h2><i class="fa-solid fa-dice-d20"></i> Primary Attributes</h2>
+<p class="bb-cm-hint">Roll {{formula}} for each of the seven, in order. The rolls are posted to chat for the Fateweaver to see, and cannot be rolled again without them. Every Blackbird begins at <b>Basic Tier</b>.</p>
+{{#if rolls}}
+<p class="bb-cm-small">Rolled by {{rolledBy}}, {{rolledAt}}.{{#if isGM}} <a data-action="clearRolls" class="bb-cm-gm-link"><i class="fa-solid fa-eraser"></i> Clear the rolls</a>{{/if}}</p>
+{{else}}
+<button type="button" class="bb-cm-big" data-action="rollAttributes"><i class="fa-solid fa-dice-d20"></i> Roll the Seven</button>
+{{/if}}
+<table class="bb-cm-table bb-cm-attrs">
+  <thead><tr><th>Attribute</th><th>Score</th><th data-tooltip="Tens of the score">Base</th><th>Ancestry</th><th>Advances</th><th>Bonus</th></tr></thead>
+  <tbody>
+  {{#each rows}}
+  <tr>
+    <th>{{label}} <span class="bb-cm-abbr">[{{abbr}}]</span></th>
+    <td>{{#if (eq value null)}}—{{else}}{{#if ../isGM}}<input type="number" name="rolls.{{key}}.total" value="{{value}}" min="0" max="200" class="bb-cm-num" data-tooltip="Fateweaver: adjust">{{else}}{{value}}{{/if}}{{/if}}</td>
+    <td>{{#if (eq tens null)}}—{{else}}{{tens}}{{/if}}</td>
+    <td class="{{#if (gt mod 0)}}plus{{else if (lt mod 0)}}minus{{/if}}">{{#if (gt mod 0)}}+{{/if}}{{mod}}</td>
+    <td>{{#if advances}}+{{advances}}{{else}}—{{/if}}</td>
+    <td class="bb-cm-bonus">{{#if (eq bonus null)}}—{{else}}{{bonus}}{{/if}}</td>
+  </tr>
+  {{/each}}
+  </tbody>
+</table>
+{{#if d.secondary}}
+<h3>Secondary Attributes</h3>
+<div class="bb-cm-secondary">
+  <div><b>{{d.secondary.damageThreshold}}</b><span>Damage Threshold <small>[BB] + armor</small></span></div>
+  <div><b>{{d.secondary.perilThreshold}}</b><span>Peril Threshold <small>[WB] + 3</small></span></div>
+  <div><b>{{d.secondary.initiative}}</b><span>Initiative <small>[PB] + 3</small></span></div>
+  <div><b>{{d.secondary.movement}}</b><span>Movement <small>[AB] + 3</small></span></div>
+  <div><b>{{d.secondary.skillImprovements}}</b><span>Skills improvable this Tier <small>[IB] + 3</small></span></div>
+  <div><b>{{d.secondary.languages}}</b><span>Additional languages <small>by [FB]</small></span></div>
+</div>
+{{/if}}
+{{/if}}
+
+{{!-- 4. PATH & TRAPPINGS --}}
+{{#if is.path}}
+<h2><i class="ra ra-crossed-swords"></i> Starting Path</h2>
+<p class="bb-cm-hint">The Path unlocks its Bonus Advances and Skills (cheaper to buy) and opens its Basic-Tier Talents and Techniques.</p>
+<div class="bb-cm-cards">
+  {{#each paths}}
+  <div class="bb-cm-card-choice {{#if selected}}selected{{/if}}" data-action="path" data-key="{{key}}">
+    {{#if img}}<img src="{{img}}" alt="">{{/if}}
+    <h3>{{label}} {{#if uuid}}<a class="bb-cm-info" data-action="openDoc" data-uuid="{{uuid}}" data-tooltip="Read"><i class="fa-solid fa-book-open"></i></a>{{/if}}</h3>
+    <p class="bb-cm-small"><b>Bonuses:</b> {{bonuses}}</p>
+    <p class="bb-cm-small"><b>Skills:</b> {{skills}}</p>
+  </div>
+  {{/each}}
+</div>
+{{#if (eq draft.path "or")}}<p class="bb-cm-hint"><i class="ra ra-eye-monster"></i> The Path of Od &amp; Ritual grants the <b>Odsight</b> Boon.</p>{{/if}}
+
+<h2><i class="ra ra-ammo-bag"></i> Starting Trappings</h2>
+{{#if selected}}<p class="bb-cm-trap-text"><b>{{selected.label}}:</b> {{selected.trappings}}</p>{{else}}<p class="bb-cm-hint">Choose a Path to see its Trappings.</p>{{/if}}
+<div class="bb-cm-grid two bb-cm-gear">
+  <div>
+    <h3>Carried</h3>
+    <ul class="bb-cm-list bb-cm-carried">
+      {{#each trappings}}
+      <li><img src="{{img}}" alt=""><a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a>
+        <input type="number" name="trappings.{{index}}.qty" value="{{qty}}" min="1" class="bb-cm-num" data-tooltip="Quantity">
+        <a class="bb-cm-remove" data-action="removeGear" data-index="{{index}}" data-tooltip="Remove"><i class="fa-solid fa-xmark"></i></a></li>
+      {{else}}<li class="bb-cm-empty">Nothing yet. Add from the armory and trappings on the right.</li>{{/each}}
+    </ul>
+  </div>
+  <div>
+    <h3>Armory &amp; Trappings</h3>
+    <input type="search" class="bb-cm-gear-search" value="{{gearFilter}}" placeholder="Search: dagger, robes, rotgut…">
+    <ul class="bb-cm-list bb-cm-gear-list">
+      {{#each gear}}
+      <li data-search="{{search}}"><img src="{{img}}" alt=""><a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a>
+        <span class="bb-cm-tag">{{category}}{{#if patronage}} · P{{patronage}}{{/if}}</span>
+        <a class="bb-cm-add" data-action="addGear" data-uuid="{{uuid}}" data-tooltip="Add"><i class="fa-solid fa-plus"></i></a></li>
+      {{/each}}
+    </ul>
+  </div>
+</div>
+{{/if}}
+
+{{!-- 5. REWARD POINTS --}}
+{{#if is.rewards}}
+<h2><i class="ra ra-feather-wing"></i> Spend {{startingRP}} Reward Points</h2>
+{{#unless path}}<p class="bb-cm-banner changes">Choose a starting Path first: it decides what is unlocked and which Talents and Techniques are open.</p>{{/unless}}
+<p class="bb-cm-hint">Basic Tier: unlocked Bonus Advances and Skill Ranks cost 1 RP, locked ones 2 RP. At most {{tier.maxAdvances}} Advances per Bonus, {{tier.maxRanks}} Rank per Skill, and {{maxSkills}} Skills improved. Talents 1 RP, Techniques 2 RP, Weapon Techniques 1 RP, Patronage 3 RP a level. Unspent RP are kept.</p>
+
+<div class="bb-cm-grid two">
+  <div>
+    <h3>Bonus Advances</h3>
+    <table class="bb-cm-table bb-cm-adv">
+      {{#each advances}}
+      <tr class="{{#if unlocked}}unlocked{{/if}}">
+        <th>{{label}} <span class="bb-cm-abbr">[{{abbr}}]</span></th>
+        <td><span class="bb-cm-tag">{{#if unlocked}}unlocked{{else}}locked{{/if}} · {{cost}} RP</span></td>
+        <td class="bb-cm-stepper">
+          <button type="button" data-action="advance" data-key="{{key}}" data-dir="-1" {{#unless canRemove}}disabled{{/unless}}>−</button>
+          <b>{{advances}}</b>
+          <button type="button" data-action="advance" data-key="{{key}}" data-dir="1" {{#unless canAdd}}disabled{{/unless}}>+</button>
+        </td>
+        <td class="bb-cm-bonus">{{#if (eq bonus null)}}—{{else}}{{bonus}}{{/if}}</td>
+      </tr>
+      {{/each}}
+    </table>
+
+    <h3>Patronage <small>(3 RP per level; most Blackbirds begin without)</small></h3>
+    <ul class="bb-cm-list">
+      {{#each patronage}}
+      <li><input type="text" name="patronage.{{index}}.name" value="{{name}}" placeholder="Patron">
+        <input type="number" name="patronage.{{index}}.level" value="{{level}}" min="1" max="10" class="bb-cm-num">
+        <span class="bb-cm-tag">{{cost}} RP</span>
+        <a class="bb-cm-remove" data-action="removePatron" data-index="{{index}}"><i class="fa-solid fa-xmark"></i></a></li>
+      {{/each}}
+    </ul>
+    <button type="button" data-action="addPatron"><i class="fa-solid fa-plus"></i> Add a Patron</button>
+  </div>
+
+  <div>
+    <h3>Skill Ranks <small>({{d.skillsImproved}}/{{maxSkills}} improved)</small></h3>
+    <ul class="bb-cm-skills">
+      {{#each skills}}
+      <li class="{{#if unlocked}}unlocked{{/if}} {{#if rank}}ranked{{/if}}" data-action="rank" data-key="{{key}}" data-tooltip="{{#if unlocked}}Unlocked{{else}}Locked{{/if}}: {{cost}} RP">
+        <i class="bb-cm-pip {{#if rank}}filled{{/if}}"></i> {{label}} <span class="bb-cm-abbr">{{abbr}}</span></li>
+      {{/each}}
+    </ul>
+  </div>
+</div>
+
+<div class="bb-cm-grid two">
+  <div>
+    <h3>Talents <small>({{d.counts.talents}}/{{tier.maxTalents}})</small></h3>
+    <ul class="bb-cm-list bb-cm-buy">
+      {{#each talents}}
+      <li class="{{#if chosen}}chosen{{/if}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="talents" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{cost}} RP</span>
+        {{#if chosen}}<a class="bb-cm-slot {{#if slottedTalent}}on{{/if}}" data-action="slot" data-slot="talent" data-uuid="{{uuid}}" data-tooltip="Slotted at the first Weaving"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
+      </li>
+      {{else}}<li class="bb-cm-empty">Choose a Path to see its Talents.</li>{{/each}}
+    </ul>
+
+    <h3>Outsiders <small>(a theurge's first Rapport with an imp is free; more cost 2 RP)</small></h3>
+    <ul class="bb-cm-list bb-cm-buy">
+      {{#each imps}}
+      <li class="{{#if chosen}}chosen{{/if}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="outsiders" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a>{{#if domains}} <span class="bb-cm-tag">{{domains}}</span>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  <div>
+    <h3>Techniques <small>({{d.counts.techniques}}/3)</small></h3>
+    <ul class="bb-cm-list bb-cm-buy">
+      {{#each pathTechniques}}
+      <li class="{{#if chosen}}chosen{{/if}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{cost}} RP</span>
+        {{#if chosen}}<a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="Slotted at the first Weaving"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
+      </li>
+      {{else}}<li class="bb-cm-empty">Choose a Path to see its Techniques.</li>{{/each}}
+    </ul>
+    <h3>Servitor Techniques <small>(need the Skill Rank)</small></h3>
+    <ul class="bb-cm-list bb-cm-buy">
+      {{#each servitorTechniques}}
+      <li class="{{#if chosen}}chosen{{/if}} {{#unless ready}}unready{{/unless}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}} · {{cost}} RP</span>
+        {{#if chosen}}<a class="bb-cm-slot {{#if slottedAcc}}on{{/if}}" data-action="slot" data-slot="accouterment" data-uuid="{{uuid}}" data-tooltip="In the Accouterment Slot"><i class="fa-solid fa-shield-halved"></i></a>
+        <a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="In the Technique slot"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    <h3>Weapon Techniques <small>(1 RP; one per Rank in Melee or Ranged)</small></h3>
+    <ul class="bb-cm-list bb-cm-buy bb-cm-weapons">
+      {{#each weaponTechniques}}
+      <li class="{{#if chosen}}chosen{{/if}} {{#unless ready}}unready{{/unless}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}}</span>
+        {{#if chosen}}<a class="bb-cm-slot {{#if slottedAcc}}on{{/if}}" data-action="slot" data-slot="accouterment" data-uuid="{{uuid}}" data-tooltip="In the Accouterment Slot"><i class="fa-solid fa-shield-halved"></i></a>
+        <a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="In the Technique slot"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+</div>
+{{/if}}
+
+</fieldset>
+
+{{!-- 6. FIRST THREADING (Fateweaver) --}}
+{{#if is.threading}}
+<h2><i class="ra ra-spiral-shell"></i> The First Threading</h2>
+<p class="bb-cm-hint">Review the Blackbird with the Fateweaver, who sets their starting Alignment and Dooming.{{#unless isGM}} Only the Fateweaver can change this page.{{/unless}}</p>
+<fieldset class="bb-cm-fieldset" {{#unless (and isGM (ne status "exported"))}}disabled{{/unless}}>
+  <div class="bb-cm-grid two">
+    <label>Alignment
+      <select name="threading.alignment"><option value="">— the Fateweaver chooses —</option>{{#each alignments}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    </label>
+    <label>Player
+      <select name="owner">{{#each players}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    </label>
+    <label class="wide">Dooming <textarea name="threading.dooming" rows="3" placeholder="The fate the flock is bound to">{{draft.threading.dooming}}</textarea></label>
+    <label class="wide">Notes to the player <textarea name="threading.notes" rows="4" placeholder="What to change, or what to know">{{draft.threading.notes}}</textarea></label>
+  </div>
+</fieldset>
+{{#if alignment}}<p><a class="bb-cm-info" data-action="openDoc" data-uuid="{{alignment.uuid}}"><i class="fa-solid fa-book-open"></i> Read {{alignment.name}}</a></p>{{/if}}
+{{#if isHuman}}<p class="bb-cm-hint"><i class="ra ra-spiral-shell"></i> A human Blackbird receives a Fate amulet.</p>{{/if}}
+{{#if fateless}}<p class="bb-cm-hint"><i class="ra ra-spiral-shell"></i> This Blackbird is Fateless.</p>{{/if}}
+{{/if}}
+
+{{!-- 7. REVIEW --}}
+{{#if is.review}}
+<h2><i class="fa-solid fa-scroll"></i> Review</h2>
+{{#if clean}}<p class="bb-cm-banner ok"><i class="fa-solid fa-check"></i> Nothing blocks this Blackbird.</p>{{/if}}
+{{#each errorsByStep}}
+<div class="bb-cm-issues">
+  <h4 data-action="step" data-step="{{key}}"><i class="{{icon}}"></i> {{label}}</h4>
+  <ul>{{#each errors}}<li class="error">{{text}}</li>{{/each}}{{#each warnings}}<li class="warn">{{text}}</li>{{/each}}</ul>
+</div>
+{{/each}}
+<table class="bb-cm-table bb-cm-summary">
+  <tr><th>Name</th><td>{{draft.name}}</td></tr>
+  <tr><th>Concept</th><td>{{draft.details.concept}}</td></tr>
+  <tr><th>Ancestry</th><td>{{summary.ancestry}}</td></tr>
+  <tr><th>Boons</th><td>{{summary.boons}}</td></tr>
+  <tr><th>Banes</th><td>{{summary.banes}}</td></tr>
+  <tr><th>Bonuses</th><td>{{#each d.attributes}}<span class="bb-cm-chip">{{abbr}} {{#if (eq bonus null)}}—{{else}}{{bonus}}{{/if}}</span>{{/each}}</td></tr>
+  <tr><th>Path</th><td>{{summary.path}}</td></tr>
+  <tr><th>Skill Ranks</th><td>{{summary.skills}}</td></tr>
+  <tr><th>Talents</th><td>{{summary.talents}}</td></tr>
+  <tr><th>Techniques</th><td>{{summary.techniques}}</td></tr>
+  <tr><th>Outsiders</th><td>{{summary.outsiders}}</td></tr>
+  <tr><th>Patronage</th><td>{{summary.patronage}}</td></tr>
+  <tr><th>Trappings</th><td>{{summary.trappings}}</td></tr>
+  <tr><th>Reward Points</th><td>{{d.rp.spent}} spent, {{d.rp.left}} left</td></tr>
+  <tr><th>Alignment</th><td>{{draft.threading.alignment}}</td></tr>
+  <tr><th>Dooming</th><td>{{draft.threading.dooming}}</td></tr>
+</table>
+{{#if history.length}}
+<h3>History</h3>
+<ol class="bb-cm-history">{{#each history}}<li><b>{{label}}</b> — {{user}}, {{when}}{{#if note}}: <i>{{note}}</i>{{/if}}</li>{{/each}}</ol>
+{{/if}}
+{{/if}}
+</section>

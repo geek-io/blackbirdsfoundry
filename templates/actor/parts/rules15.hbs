@@ -1,0 +1,20 @@
+{{#if rules15.any}}
+<div class="bb-rules15">
+  {{#if rules15.tokens}}
+  <div class="bb-r15-tokens" data-tooltip="1.5 rule. Bleeding: −10 per token to Parry and Dodge. Shattering: −10 per token to attacks. Three tokens at most; cleared when combat ends.">
+    <span class="bb-r15-label">Tokens</span>
+    {{#each rules15.bleedPips}}<i class="bb-token bleeding" data-tooltip="Bleeding"></i>{{/each}}
+    {{#each rules15.shatterPips}}<i class="bb-token shattering" data-tooltip="Shattering"></i>{{/each}}
+    {{#unless rules15.tokenCount}}<span class="bb-r15-none">none</span>{{/unless}}
+    {{#if rules15.tokenCount}}<a class="bb-link" data-action="clearTokens" data-tooltip="Clear all tokens"><i class="ra ra-cancel"></i></a>{{/if}}
+  </div>
+  {{/if}}
+  {{#if rules15.flames}}
+  <div class="bb-r15-flames">
+    {{#if rules15.onFire}}<span class="bb-onfire"><i class="ra ra-fire"></i> On Fire: {{rules15.onFire}}d4 at the start of each Turn</span>
+      <a class="bb-button" data-action="douse"><i class="ra ra-water-drop"></i> Douse</a>{{/if}}
+    <a class="bb-link" data-action="exposeFlames" data-tooltip="Roll Flame dice (d4, no explosions) against this character"><i class="ra ra-fire"></i> Expose to Flames</a>
+  </div>
+  {{/if}}
+</div>
+{{/if}}

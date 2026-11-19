@@ -1,0 +1,122 @@
+<div class="bb-actor-sheet worldbeing bb-antagonist">
+  <header class="bb-header">
+    <img class="bb-portrait" src="{{actor.img}}" data-edit="img" data-action="editImage" alt="{{actor.name}}">
+    <div class="bb-header-main">
+      <input class="bb-name" type="text" name="name" value="{{actor.name}}" placeholder="Name">
+      <div class="bb-header-row">
+        <label>Kind <input type="text" name="system.kind" value="{{system.kind}}" placeholder="Accursed, Beast, Folk…"></label>
+        <label>Size <select name="system.size">{{selectOptions sizeOptions selected=system.size}}</select></label>
+        <label>Mortal <input type="checkbox" name="system.mortal" {{checked system.mortal}}></label>
+      </div>
+      <div class="bb-header-row">
+        <label class="span2">Risk Factor <input type="text" name="system.riskFactor" value="{{system.riskFactor}}" placeholder="Suggested for 3 Basic-Tier Blackbirds"></label>
+      </div>
+    </div>
+  </header>
+
+  <section class="bb-wb-body">
+    {{!-- Attributes --}}
+    <h3 class="bb-section">Primary Attributes <small data-tooltip="Right-click an Attribute to cycle the usual values ({{attributeCycle}}); Shift + right-click cycles backwards.">right-click to cycle <i class="fa-solid fa-computer-mouse"></i></small></h3>
+    <div class="bb-wb-attributes">
+      {{#each attributes}}
+      <div class="bb-wb-attr" data-attribute="{{key}}">
+        <a class="bb-wb-attr-name" data-action="rollAttribute" data-attribute="{{key}}">{{label}}</a>
+        <input type="number" name="system.attributes.{{key}}.value" value="{{source.value}}" min="0" max="200">
+        <div class="bb-wb-bonus" data-tooltip="[{{abbr}}]{{#if source.override}} — printed{{/if}}">{{bonus}}</div>
+        <span class="bb-wb-abbr">{{abbr}}</span>
+      </div>
+      {{/each}}
+    </div>
+
+    {{!-- Secondary Attributes --}}
+    <div class="bb-wb-secondary">
+      <div class="bb-stat"><span>Damage Threshold</span><strong>{{dt.base}}</strong><small>({{dt.two}}/{{dt.three}}/{{dt.slain}})</small></div>
+      <div class="bb-stat"><span>Peril Threshold</span><strong>{{pt.base}}</strong><small>({{pt.two}}/{{pt.three}}/{{pt.slain}})</small></div>
+      <div class="bb-stat"><span>Initiative</span><strong>{{system.initiative}}</strong></div>
+      <div class="bb-stat"><span>Movement</span><strong>{{system.movement}}</strong></div>
+      <div class="bb-stat"><span><a data-action="rollSkill" data-skill="coordination">Dodge</a></span><strong>{{dodge}}%</strong></div>
+      <div class="bb-stat"><span><a data-action="rollSkill" data-skill="melee">Parry</a></span><strong>{{parry}}%</strong></div>
+      <div class="bb-stat bb-wb-ap"><span>Action Points</span>
+        <span class="bb-ap-row"><a data-action="adjustAP" data-delta="-1" class="bb-ap-btn">−</a><strong>{{system.ap.value}}</strong>/<input type="number" name="system.ap.max" value="{{system.ap.max}}" min="0" max="9"><a data-action="adjustAP" data-delta="1" class="bb-ap-btn">+</a></span>
+      </div>
+    </div>
+
+    <details class="bb-overrides" {{#if overridesOpen}}open{{/if}}>
+      <summary><i class="fa-solid fa-sliders"></i> Manual Overrides <small>printed values from the stat block; 0 = work it out</small></summary>
+      <div class="bb-overrides-grid">
+        {{#each attributes}}
+        <label data-tooltip="Printed {{label}} Bonus, if it differs from the tens digit (0 = tens digit)">[{{abbr}}] Bonus <input type="number" name="system.attributes.{{key}}.override" value="{{source.override}}" min="0" max="30"></label>
+        {{/each}}
+        <label data-tooltip="Printed Damage Threshold including armor (0 = [BB] + armor)">Damage Threshold <input type="number" name="system.printed.damageThreshold" value="{{system.printed.damageThreshold}}" min="0"></label>
+        <label>Peril Threshold <input type="number" name="system.printed.perilThreshold" value="{{system.printed.perilThreshold}}" min="0"></label>
+        <label>Initiative <input type="number" name="system.printed.initiative" value="{{system.printed.initiative}}" min="0"></label>
+        <label>Movement <input type="number" name="system.printed.movement" value="{{system.printed.movement}}" min="0"></label>
+        <label>Dodge % <input type="number" name="system.printed.dodge" value="{{system.printed.dodge}}" min="0"></label>
+        <label>Parry % <input type="number" name="system.printed.parry" value="{{system.printed.parry}}" min="0"></label>
+      </div>
+    </details>
+
+    {{!-- Condition tracks and states --}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/tracks.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/rules15.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/conditions.hbs"}}
+
+    {{!-- Attacks --}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/weapons.hbs"}}
+
+    {{!-- Skills --}}
+    <h3 class="bb-section">Skills <small data-tooltip="Click a pip to set the Rank; right-click a Skill to cycle its Ranks 0–3.">right-click to cycle Ranks</small></h3>
+    <div class="bb-skills">
+      {{#each skillColumns}}
+      <table class="bb-skill-table">
+        <thead><tr><th>Skill</th><th></th><th>+</th><th>Chance</th></tr></thead>
+        <tbody>
+        {{#each this}}
+          <tr class="bb-wb-skill {{#if ranks}}unlocked{{/if}}" data-skill="{{key}}">
+            <td><a data-action="rollSkill" data-skill="{{key}}">{{label}}{{#if special}}<sup>✦</sup>{{/if}}</a></td>
+            <td class="bb-abbr">{{attrAbbr}}</td>
+            <td class="bb-pips">{{#each pips}}<a class="bb-pip {{#if filled}}filled{{/if}} {{#if ignored}}ignored{{/if}}" data-action="setRank" data-skill="{{../key}}" data-rank="{{n}}"></a>{{/each}}</td>
+            <td class="bb-chance"><a data-action="rollSkill" data-skill="{{key}}">{{base}}%</a></td>
+          </tr>
+        {{/each}}
+        </tbody>
+      </table>
+      {{/each}}
+    </div>
+
+    {{!-- Traits and Techniques --}}
+    <h3 class="bb-section">Traits <a class="bb-add" data-action="itemCreate" data-type="trait"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="trait" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+    <ul class="bb-list bb-cards">
+      {{#each traits}}
+      <li class="bb-item bb-trait" data-item-id="{{id}}">
+        <div class="bb-card-head"><a class="bb-item-name" data-action="itemChat">{{name}}</a>
+          {{#if system.misfortune}}<span class="bb-tag misfortune">{{system.misfortune}} Misfortune</span>{{/if}}
+          {{#if system.ap}}<span class="bb-tag">{{system.ap}}</span>{{/if}}
+          <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></div>
+        <div class="bb-trait-text">{{{system.description}}}</div>
+      </li>
+      {{else}}<li class="bb-empty">—</li>{{/each}}
+    </ul>
+    {{#if techniques.length}}
+    <h3 class="bb-section">Techniques <a class="bb-add bb-sort" data-action="autoSort" data-types="technique" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+    <ul class="bb-list">
+      {{#each techniques}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{/each}}
+    </ul>
+    {{/if}}
+
+    {{!-- Theurgy, only when it has some --}}
+    {{#if hasTheurgy}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/theurgy.hbs"}}
+    {{/if}}
+
+    {{!-- Gear --}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/armor.hbs"}}
+    {{> "systems/blackbirdsfoundry/templates/actor/parts/trappings.hbs"}}
+
+    {{!-- Lore --}}
+    <h3 class="bb-section">Description</h3>
+    <prose-mirror name="system.description" value="{{system.description}}" toggled>{{{enriched.description}}}</prose-mirror>
+    <h3 class="bb-section">Fateweaver notes</h3>
+    <prose-mirror name="system.notes" value="{{system.notes}}" toggled>{{{enriched.notes}}}</prose-mirror>
+  </section>
+</div>

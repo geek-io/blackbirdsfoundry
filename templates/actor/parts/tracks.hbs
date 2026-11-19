@@ -1,0 +1,16 @@
+<div class="bb-tracks">
+  <div class="bb-track damage">
+    <div class="bb-track-head"><span>Damage Condition Track</span><small>Threshold {{dt.base}} ({{dt.two}}/{{dt.three}}/{{dt.slain}})</small><a class="bb-link" data-action="suffer" data-track="damage"><i class="ra ra-droplet"></i> Suffer Damage</a></div>
+    <div class="bb-track-boxes">
+      {{#each damageTrack}}{{#if index}}<a class="bb-box {{#if passed}}passed{{/if}} {{#if active}}active{{/if}} {{#if injury}}injury{{/if}}" data-action="setTrack" data-track="damage" data-value="{{index}}" data-tooltip="{{label}}{{#if injury}} — {{injury}} Injury risk{{/if}}">{{short}}</a>{{/if}}{{/each}}
+    </div>
+    <div class="bb-track-state">{{system.damageLabel}}</div>
+  </div>
+  <div class="bb-track peril">
+    <div class="bb-track-head"><span>Peril Condition Track</span><small>Threshold {{pt.base}} ({{pt.two}}/{{pt.three}}/{{pt.slain}})</small><a class="bb-link" data-action="suffer" data-track="peril"><i class="ra ra-skull"></i> Suffer Peril</a></div>
+    <div class="bb-track-boxes">
+      {{#each perilTrack}}{{#if index}}<a class="bb-box {{#if passed}}passed{{/if}} {{#if active}}active{{/if}}" data-action="setTrack" data-track="peril" data-value="{{index}}" data-tooltip="{{label}}{{#if note}} — {{note}}{{/if}}">{{short}}</a>{{/if}}{{/each}}
+    </div>
+    <div class="bb-track-state">{{system.perilLabel}}{{#if system.perilIgnore}} · ignore {{system.perilIgnore}} Skill Rank(s){{/if}}</div>
+  </div>
+</div>

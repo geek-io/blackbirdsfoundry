@@ -1,0 +1,18 @@
+<h3 class="bb-section">Weapons <a class="bb-add" data-action="itemCreate" data-type="weapon" data-tooltip="New weapon"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="weapon" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
+<table class="bb-table bb-weapons">
+  <thead><tr><th></th><th>Weapon</th><th>Chance</th><th>Damage</th><th>Distance</th><th>Qualities</th><th>Wheel</th><th></th></tr></thead>
+  <tbody>
+  {{#each weapons}}
+    <tr class="bb-item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
+      <td><a data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Readied{{else}}Stowed{{/if}}"><i class="ra {{#if system.equipped}}ra-hand{{else}}ra-ammo-bag{{/if}}"></i></a></td>
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="rollAttack" data-tooltip="Attack">{{name}}</a></td>
+      <td><a data-action="rollAttack">{{chance}}%</a></td>
+      <td>{{damage}}{{#if system.bane}} <span class="bb-tag">Bane</span>{{/if}}</td>
+      <td>{{range}}{{#if system.reload}} · reload {{system.reload}} AP{{/if}}</td>
+      <td class="bb-qualities">{{bbQualities system.qualities}}</td>
+      <td><a data-action="setDegradation" data-tooltip="{{wheelTip}}<br><em>Click to worsen; cycles back to Pristine.</em>">{{degradation}}</a></td>
+      <td class="bb-controls"><a data-action="itemChat"><i class="ra ra-speech-bubble"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></td>
+    </tr>
+  {{else}}<tr><td colspan="8" class="bb-empty">Unarmed. Fists still deal 1d6+[BB].</td></tr>{{/each}}
+  </tbody>
+</table>

@@ -1,0 +1,17 @@
+<nav class="bb-cm-nav">
+  <div class="bb-cm-nav-portrait">
+    <img src="{{#if draft.img}}{{draft.img}}{{else}}icons/svg/mystery-man.svg{{/if}}" alt="">
+    <span class="bb-cm-nav-name">{{#if draft.name}}{{draft.name}}{{else}}A new Blackbird{{/if}}</span>
+    <span class="bb-cm-status {{status}}"><i class="{{statusInfo.icon}}"></i> {{statusInfo.label}}</span>
+  </div>
+  <ol class="bb-cm-steps">
+    {{#each steps}}
+    <li class="bb-cm-step {{#if active}}active{{/if}}" data-action="step" data-step="{{key}}">
+      <span class="bb-cm-step-n">{{n}}</span>
+      <span class="bb-cm-step-label"><i class="{{icon}}"></i> {{label}}</span>
+      {{#if errors}}<span class="bb-cm-flag error" data-tooltip="{{errors}} to fix">{{errors}}</span>{{else if warnings}}<span class="bb-cm-flag warn" data-tooltip="{{warnings}} to check">!</span>{{else}}<span class="bb-cm-flag ok"><i class="fa-solid fa-check"></i></span>{{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  <div class="bb-cm-nav-owner">Player: <strong>{{ownerName}}</strong></div>
+</nav>

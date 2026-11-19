@@ -1,0 +1,6 @@
+<h3 class="bb-section">Conditional Effects</h3>
+<div class="bb-conditions">
+  {{#each conditions}}
+  <a class="bb-condition {{#if active}}active{{/if}}" data-action="toggleCondition" data-condition="{{id}}" data-tooltip="{{description}}"><img src="{{img}}" alt="">{{name}}</a>
+  {{/each}}
+</div>

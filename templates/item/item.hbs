@@ -1,0 +1,184 @@
+<div class="bb-item-sheet type-{{type}}">
+  <header class="bb-header">
+    <img class="bb-portrait small" src="{{item.img}}" data-edit="img" data-action="editImage" alt="{{item.name}}">
+    <div class="bb-header-main">
+      <input class="bb-name" type="text" name="name" value="{{item.name}}">
+      <div class="bb-header-row"><span class="bb-chip">{{typeLabel}}</span>{{#if system.source}}<span class="bb-chip">{{system.source}}</span>{{/if}}</div>
+    </div>
+  </header>
+
+  <section class="bb-item-body">
+    <div class="bb-grid-form">
+      {{#if physical}}
+        <label>Patronage <input type="number" name="system.patronage" value="{{system.patronage}}" min="0"></label>
+        <label>Quantity <input type="number" name="system.quantity" value="{{system.quantity}}" min="0"></label>
+        <label>{{#if is.trapping}}Carried{{else}}Equipped{{/if}} <input type="checkbox" name="system.equipped" {{checked system.equipped}}></label>
+        {{#unless is.trapping}}<label>Degradation <select name="system.degradation" data-dtype="Number">{{selectOptions options.degradation selected=system.degradation}}</select></label>{{/unless}}
+        <label class="span2">Qualities <input type="text" name="system.qualities" value="{{system.qualities}}" placeholder="Adaptable, Piercing (2), Reach"></label>
+        {{#if system.qualities}}<div class="span2 bb-qualities bb-quality-chips">{{bbQualities system.qualities}}</div>{{/if}}
+      {{/if}}
+
+      {{#if is.weapon}}
+        <label>Skill <select name="system.skill">{{selectOptions options.skill selected=system.skill}}</select></label>
+        <label>Damage Bonus <select name="system.damageAttribute">{{selectOptions options.damageAttribute selected=system.damageAttribute}}</select></label>
+        <label>Damage dice <input type="text" name="system.damageDice" value="{{system.damageDice}}"></label>
+        <label>Flat Damage <input type="number" name="system.damageBonus" value="{{system.damageBonus}}"></label>
+        <label>Attack modifier <input type="number" name="system.attackBonus" value="{{system.attackBonus}}" step="10"></label>
+        <label>Hands <input type="text" name="system.hands" value="{{system.hands}}"></label>
+        <label>Base range (+[PB]) <input type="number" name="system.rangeBase" value="{{system.rangeBase}}" min="0"></label>
+        <label>Reload (AP) <input type="number" name="system.reload" value="{{system.reload}}" min="0"></label>
+        <label>Bane dice <input type="checkbox" name="system.bane" {{checked system.bane}}></label>
+        <label>Natural attack <input type="checkbox" name="system.natural" {{checked system.natural}}></label>
+        <label data-tooltip="Used by the optional 1.5 Bleeding & Shattering tokens">Edge <select name="system.edge">{{selectOptions options.edge selected=system.edge}}</select></label>
+        <label data-tooltip="Printed attack chance for Antagonists; 0 uses the Melee or Ranged Skill">Printed chance % <input type="number" name="system.chance" value="{{system.chance}}" min="0"></label>
+        <label>Range text <input type="text" name="system.range" value="{{system.range}}"></label>
+      {{/if}}
+
+      {{#if (or is.armor is.shield)}}
+        <label>Damage Threshold Modifier <input type="number" name="system.damageThreshold" value="{{system.damageThreshold}}"></label>
+      {{/if}}
+
+      {{#if is.trapping}}
+        <label>Category <input type="text" name="system.category" value="{{system.category}}"></label>
+        <label>Consumable <input type="checkbox" name="system.consumable" {{checked system.consumable}}></label>
+        <label class="span2">Effect <input type="text" name="system.effect" value="{{system.effect}}"></label>
+      {{/if}}
+
+      {{#if (or is.talent is.technique)}}
+        <label>Path <select name="system.path">{{selectOptions options.path selected=system.path}}</select></label>
+        <label>Tier <select name="system.tier" data-dtype="Number">{{selectOptions options.tier selected=system.tier}}</select></label>
+        <label>Prerequisite <input type="text" name="system.prerequisite" value="{{system.prerequisite}}" placeholder="2 B&amp;B"></label>
+        <label>RP cost <input type="number" name="system.cost" value="{{system.cost}}" min="0"></label>
+        <label>Slotted <input type="checkbox" name="system.slotted" {{checked system.slotted}}></label>
+      {{/if}}
+
+      {{#if is.technique}}
+        <label>Kind <select name="system.kind">{{selectOptions options.kind selected=system.kind}}</select></label>
+        <label>Extinguished <input type="checkbox" name="system.extinguished" {{checked system.extinguished}}></label>
+        <label class="span2">Flavor <input type="text" name="system.flavor" value="{{system.flavor}}"></label>
+      {{/if}}
+
+      {{#if (or is.boon is.bane)}}
+        <label>Ancestry <input type="text" name="system.ancestry" value="{{system.ancestry}}"></label>
+        <label>Mandatory <input type="checkbox" name="system.mandatory" {{checked system.mandatory}}></label>
+        <label class="span2">Flavor <input type="text" name="system.flavor" value="{{system.flavor}}"></label>
+      {{/if}}
+
+      {{#if is.ancestry}}
+        <label>Ancestry <select name="system.ancestry">{{selectOptions options.ancestry selected=system.ancestry}}</select></label>
+        <label>Lineage <input type="text" name="system.lineage" value="{{system.lineage}}"></label>
+        <label>Holds Fate <input type="checkbox" name="system.fate" {{checked system.fate}}></label>
+        <label class="span2">Ancestral Modifiers <input type="text" name="system.modifierText" value="{{system.modifierText}}"></label>
+        {{#each attributeMods}}<label>{{label}} <input type="number" name="system.modifiers.{{key}}" value="{{value}}" min="-3" max="3"></label>{{/each}}
+        <label class="span2">Boons <input type="text" name="system.boons" value="{{system.boons}}"></label>
+        <label class="span2">Banes <input type="text" name="system.banes" value="{{system.banes}}"></label>
+      {{/if}}
+
+      {{#if is.path}}
+        <label>Key <input type="text" name="system.key" value="{{system.key}}"></label>
+        <label class="span2">Starting Trappings <input type="text" name="system.trappings" value="{{system.trappings}}"></label>
+      {{/if}}
+
+      {{#if is.alignment}}
+        <label class="span2">Quintessential examples <textarea name="system.examples" rows="2">{{system.examples}}</textarea></label>
+        <label class="span2">Harmony <textarea name="system.harmony" rows="3">{{system.harmony}}</textarea></label>
+        <label class="span2">Discord <textarea name="system.discord" rows="3">{{system.discord}}</textarea></label>
+        <label class="span2">Challenges <textarea name="system.challenges" rows="3">{{system.challenges}}</textarea></label>
+      {{/if}}
+
+      {{#if is.vitiation}}
+        <label>Category <input type="text" name="system.category" value="{{system.category}}"></label>
+        <label>Outsider <input type="text" name="system.outsider" value="{{system.outsider}}"></label>
+        <label>Distance <input type="text" name="system.distance" value="{{system.distance}}"></label>
+        <label>Duration <input type="text" name="system.duration" value="{{system.duration}}"></label>
+        <label class="span2">Imp <textarea name="system.levels.imp" rows="2">{{system.levels.imp}}</textarea></label>
+        <label class="span2">Villein <textarea name="system.levels.villein" rows="2">{{system.levels.villein}}</textarea></label>
+        <label class="span2">Lord <textarea name="system.levels.lord" rows="2">{{system.levels.lord}}</textarea></label>
+      {{/if}}
+
+      {{#if is.spell}}
+        <label>Difficulty <select name="system.difficulty">{{selectOptions options.difficulty selected=system.difficulty}}</select></label>
+        <label>Learned <input type="checkbox" name="system.learned" {{checked system.learned}}></label>
+        <label>Distance <input type="text" name="system.distance" value="{{system.distance}}"></label>
+        <label>Duration <input type="text" name="system.duration" value="{{system.duration}}"></label>
+      {{/if}}
+
+      {{#if is.outsider}}
+        <label>Station <select name="system.station">{{selectOptions options.station selected=system.station}}</select></label>
+        <label>Agreement <select name="system.agreement">{{selectOptions options.agreement selected=system.agreement}}</select></label>
+        <label>Tithe <input type="number" name="system.tithe" value="{{system.tithe}}" min="0"></label>
+        <label data-tooltip="Gathering Outsiders: how well the theurge knows this Outsider. Sets the Pythonic Liturgy modifier.">Knowledge <select name="system.knowledge">{{selectOptions options.knowledge selected=system.knowledge}}</select></label>
+        <label>Domains <input type="text" name="system.domains" value="{{system.domains}}"></label>
+        <label class="span2" data-tooltip="Comma-separated. Dropping this Outsider on a sheet brings every Vitiation of these Remnants, plus the Common ones.">Remnants <input type="text" name="system.remnants" value="{{system.remnants}}" placeholder="e.g. Deceit, Esotaria"></label>
+        <label class="span2">Vitiations granted <input type="text" name="system.vitiations" value="{{system.vitiations}}"></label>
+        {{#if isGM}}<label class="span2 bb-gm-only" data-tooltip="Only the Fateweaver sees this">Reckoning <input type="text" name="system.reckoning" value="{{system.reckoning}}"></label>{{/if}}
+      {{/if}}
+
+      {{#if is.trait}}
+        <label>Misfortune <input type="text" name="system.misfortune" value="{{system.misfortune}}"></label>
+        <label>AP <input type="text" name="system.ap" value="{{system.ap}}"></label>
+        <label class="span2">Action <input type="text" name="system.action" value="{{system.action}}"></label>
+      {{/if}}
+
+      {{#if is.injury}}
+        <label>Severity <select name="system.severity">{{selectOptions options.severity selected=system.severity}}</select></label>
+        <label>Chart roll <input type="number" name="system.roll" value="{{system.roll}}" min="0" max="6"></label>
+        <label>Daimn chart <input type="checkbox" name="system.daimn" {{checked system.daimn}}></label>
+        <label>Recuperating <input type="checkbox" name="system.recuperating" {{checked system.recuperating}}></label>
+        <label class="span2">Bleeding <input type="text" name="system.bleeding" value="{{system.bleeding}}"></label>
+      {{/if}}
+
+      <label class="span2">Source <input type="text" name="system.source" value="{{system.source}}"></label>
+    </div>
+
+    {{#if is.ancestry}}
+    <div class="bb-grants">
+      <h3 class="bb-section">Boons &amp; Banes <small>drop Boons and Banes here</small></h3>
+      <div class="bb-grants-cols">
+        {{#each grantGroups}}
+        <div class="bb-grant-group {{key}}">
+          <h4>{{label}} <small>{{hint}}</small></h4>
+          <ul class="bb-list">
+            {{#each items}}
+            <li class="bb-grant {{type}}" data-index="{{index}}">
+              <img src="{{img}}" alt=""><a data-action="openGrant" data-index="{{index}}">{{name}}</a>
+              <span class="bb-tag">{{typeLabel}}</span>
+              {{#if ../../editable}}<span class="bb-controls">
+                <a data-action="toggleGrant" data-index="{{index}}" data-tooltip="{{#if (eq mode "innate")}}Make it a choice{{else}}Make it innate{{/if}}"><i class="fa-solid fa-right-left"></i></a>
+                <a data-action="removeGrant" data-index="{{index}}" data-tooltip="Remove"><i class="ra ra-cancel"></i></a></span>{{/if}}
+            </li>
+            {{else}}<li class="bb-empty">{{empty}}</li>{{/each}}
+          </ul>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if is.technique}}
+    <h3 class="bb-section">Abilities <a class="bb-add" data-action="addAbility"><i class="ra ra-health"></i></a></h3>
+    <ol class="bb-ability-editor">
+      {{#each abilities}}
+      <li>
+        <div class="bb-ability-row">
+          <input type="text" name="system.abilities.{{index}}.name" value="{{name}}" placeholder="Name">
+          <input type="text" name="system.abilities.{{index}}.cost" value="{{cost}}" placeholder="1 AP">
+          <input type="text" name="system.abilities.{{index}}.type" value="{{type}}" placeholder="Combat Action">
+          <label class="bb-inline"><input type="checkbox" name="system.abilities.{{index}}.extinguish" {{checked extinguish}}> Extinguish</label>
+          <a data-action="removeAbility" data-index="{{index}}"><i class="ra ra-cancel"></i></a>
+        </div>
+        <textarea name="system.abilities.{{index}}.text" rows="3">{{text}}</textarea>
+      </li>
+      {{/each}}
+    </ol>
+    {{/if}}
+
+    <h3 class="bb-section">Description</h3>
+    <prose-mirror name="system.description" value="{{system.description}}" toggled>{{{enrichedDescription}}}</prose-mirror>
+
+    {{#if (and is.outsider isGM)}}
+    <h3 class="bb-section bb-gm-only"><i class="ra ra-eye-shield"></i> Fateweaver's Notes <small>Weaknesses, Allies, Enmity, Goals, Favored Reckoning. Players never see these.</small></h3>
+    <prose-mirror class="bb-gm-only" name="system.gmNotes" value="{{system.gmNotes}}" toggled>{{{enrichedGmNotes}}}</prose-mirror>
+    {{/if}}
+  </section>
+</div>

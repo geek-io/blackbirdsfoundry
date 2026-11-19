@@ -1,0 +1,29 @@
+<form class="bb-browser-filters" autocomplete="off">
+  <div class="bb-browser-kinds">
+    {{#each kinds}}<label class="bb-kind {{#if active}}active{{/if}}"><input type="radio" name="kind" value="{{key}}" {{#if active}}checked{{/if}}> {{label}}</label>{{/each}}
+  </div>
+  <input type="search" name="text" value="{{filters.text}}" placeholder="Search names, folders, Remnants…" class="bb-browser-search">
+  <div class="bb-browser-group">
+    <label>Compendium</label>
+    <select name="pack"><option value="">All</option>{{#each packs}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <label class="checkbox" data-tooltip="Include compendiums from modules and the world"><input type="checkbox" name="allPacks" {{checked filters.allPacks}}> Other packages too</label>
+  </div>
+  {{#if showItemFilters}}
+  <div class="bb-browser-group">
+    <label>Path</label>
+    <select name="path"><option value="">Any</option>{{#each paths}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <label>Tier</label>
+    <select name="tier"><option value="">Any</option>{{#each tiers}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <label>Ancestry</label>
+    <select name="ancestry"><option value="">Any</option>{{#each ancestries}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+  </div>
+  {{/if}}
+  <div class="bb-browser-group bb-browser-types">
+    <label>Type</label>
+    {{#each types}}<label class="checkbox"><input type="checkbox" name="type" value="{{key}}" {{#if checked}}checked{{/if}}> {{label}}</label>{{/each}}
+  </div>
+  <div class="bb-browser-buttons">
+    <button type="button" data-action="reset"><i class="fa-solid fa-eraser"></i> Clear</button>
+    <button type="button" data-action="reindex" data-tooltip="Re-read the compendiums"><i class="fa-solid fa-rotate"></i></button>
+  </div>
+</form>

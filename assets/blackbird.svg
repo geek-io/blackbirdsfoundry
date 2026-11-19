@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140">
+  <defs><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#4d0a0a"/><stop offset="1" stop-color="#8a1414"/></linearGradient></defs>
+  <rect width="400" height="140" fill="#0d0b0a"/>
+  <circle cx="70" cy="70" r="52" fill="url(#r)" opacity="0.85"/>
+  <g fill="#0d0b0a" stroke="#b48a3c" stroke-width="2" stroke-linejoin="round">
+    <path d="M30 84 C46 60 60 52 78 50 C88 42 98 40 106 44 L118 46 L106 52 C104 60 98 68 88 72 C96 84 98 96 92 108 C84 96 76 88 66 86 C56 90 44 92 30 84Z"/>
+  </g>
+  <circle cx="100" cy="48" r="2.5" fill="#c0261d"/>
+  <text x="140" y="78" fill="#e6d8bd" font-family="UnifrakturMaguntia, serif" font-size="46">Blackbirds</text>
+  <text x="142" y="106" fill="#b48a3c" font-family="Georgia, serif" font-size="15" letter-spacing="4">TO BE REBORN, ONE MUST DIE</text>
+</svg>

@@ -1,0 +1,25 @@
+<footer class="bb-cm-footer">
+  <div class="bb-cm-rp {{#if (lt d.rp.left 0)}}over{{/if}}" data-tooltip="Advances {{d.rp.advances}} · Ranks {{d.rp.ranks}} · Talents {{d.rp.talents}} · Techniques {{d.rp.techniques}} · Patronage {{d.rp.patronage}} · Outsiders {{d.rp.outsiders}}">
+    <span class="bb-cm-rp-left">{{d.rp.left}}</span><span class="bb-cm-rp-of">of {{startingRP}} RP left</span>
+  </div>
+  <div class="bb-cm-footer-nav">
+    <button type="button" data-action="next" data-dir="-1" {{#unless stepIndex}}disabled{{/unless}}><i class="fa-solid fa-chevron-left"></i> Back</button>
+    <button type="button" data-action="next" data-dir="1" {{#if isLast}}disabled{{/if}}>Next <i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+  <div class="bb-cm-footer-actions">
+    {{#if dirty}}<span class="bb-cm-unsaved" data-tooltip="Nothing is saved until you press Save"><i class="fa-solid fa-circle"></i> Unsaved</span>{{/if}}
+    {{#if canEdit}}<button type="button" data-action="save" class="bb-cm-save"><i class="fa-solid fa-floppy-disk"></i> Save to Chat</button>{{/if}}
+    {{#if isOwner}}
+      {{#if (eq status "review")}}<button type="button" data-action="withdraw"><i class="fa-solid fa-rotate-left"></i> Withdraw</button>
+      {{else if canEdit}}<button type="button" data-action="submitReview"><i class="fa-solid fa-paper-plane"></i> Submit for Review</button>{{/if}}
+    {{/if}}
+    {{#if isGM}}
+      {{#unless (eq status "exported")}}
+      <button type="button" data-action="requestChanges"><i class="fa-solid fa-reply"></i> Request Changes</button>
+      {{#unless (eq status "approved")}}<button type="button" data-action="approve"><i class="fa-solid fa-check"></i> Approve</button>{{/unless}}
+      <button type="button" data-action="exportActor" class="bb-cm-export"><i class="ra ra-player"></i> Export to Actors</button>
+      {{/unless}}
+    {{/if}}
+    {{#if actorUuid}}<button type="button" data-action="openActor"><i class="fa-solid fa-user"></i> Open Actor</button>{{/if}}
+  </div>
+</footer>

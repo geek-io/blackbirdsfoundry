@@ -1,0 +1,14 @@
+game-icons.net (https://game-icons.net)
+
+The item, creature, injury, Vitiation and condition icons in assets/icons/gi/ come from
+game-icons.net and are licensed under the Creative Commons Attribution 3.0 Unported license
+(CC BY 3.0): https://creativecommons.org/licenses/by/3.0/
+Full legal code: https://creativecommons.org/licenses/by/3.0/legalcode
+
+Artists whose icons are used: Lorc (http://lorcblog.blogspot.com), Delapouite (https://delapouite.com),
+Skoll, Carl Olsen, Zeromancer, Willdabeast, Starseeker, Sbed, Lucas, DarkZaitzev, Cathelineau and
+Caro Asercion. A list of every icon, its artist and its game-icons.net page is in
+assets/icons/gi/CREDITS.txt.
+
+Changes: the black square backdrop was removed and the foreground recoloured (bone, blood red or
+Od violet) to suit the Blackbirds sheets. No other changes were made.
