@@ -2,7 +2,7 @@
  * Charactermancer rules: the Character Creation Process (Blackbirds pp.41–42, 90–92), kept free of any UI.
  * A draft is a plain object; everything here reads it and the compendium catalog and never changes either.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.0";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.1";
 
 export const DRAFT_VERSION = 1;
 export const STARTING_RP = 9;
@@ -44,7 +44,7 @@ export function blankDraft() {
     rolls: null,
     path: "", trappings: [],
     advances: blankAttributes(), ranks: Object.fromEntries(Object.keys(SKILLS).map(k => [k, 0])),
-    talents: [], techniques: [], outsiders: [], patronage: [],
+    talents: [], techniques: [], outsiders: [], patronage: [], spells: [],
     slotted: { talent: "", technique: "", accouterment: "" },
     threading: { alignment: "", dooming: "", notes: "" }
   };
@@ -58,7 +58,7 @@ function blankAttributes() {
 export function normalizeDraft(raw) {
   const base = blankDraft();
   const d = foundry.utils.mergeObject(base, foundry.utils.deepClone(raw ?? {}), { inplace: false, insertKeys: true, insertValues: true });
-  for (const key of ["trappings", "talents", "techniques", "outsiders", "patronage"]) if (!Array.isArray(d[key])) d[key] = Object.values(d[key] ?? {});
+  for (const key of ["trappings", "talents", "techniques", "outsiders", "patronage", "spells"]) if (!Array.isArray(d[key])) d[key] = Object.values(d[key] ?? {});
   d.v = DRAFT_VERSION;
   return d;
 }
@@ -100,6 +100,7 @@ export async function loadCatalog() {
     talents: talents.filter(e => e.type === "talent"),
     techniques: techniques.filter(e => e.type === "technique"),
     imps: theurgy.filter(e => e.type === "outsider" && e.system.station === "imp"),
+    spells: theurgy.filter(e => e.type === "spell"),
     gear: [...armory, ...trappings].filter(e => ["weapon", "armor", "shield", "trapping"].includes(e.type))
   };
 }
@@ -191,6 +192,17 @@ export function itemCost(entry) {
   return Math.max(2, entry.system.cost || 2);
 }
 
+/** World option: one Talent and one Technique free at character creation. */
+export function freeTalentTechnique() {
+  try { return !!game.settings.get(SYSTEM_ID, "ccFreeTalentTechnique"); } catch { return false; }
+}
+
+/** Wortcunning Spells the Blackbird gets free at character creation: one for Witch's Blood (p.50). */
+export function freeSpells(cat, draft) {
+  const boons = [...innateGifts(cat, draft).boons.map(b => b.name), cat.byUuid.get(draft.boon)?.name];
+  return boons.some(n => /witch.s blood/i.test(n ?? "")) ? 1 : 0;
+}
+
 /** The skill a Weapon or Servitor Technique's prerequisite names ("1 Skill Rank in Handle Animal"). */
 export function prerequisiteSkill(entry) {
   const m = String(entry?.system?.prerequisite ?? "").match(/Skill Rank in ([A-Za-z' ]+)/i);
@@ -224,13 +236,26 @@ export function derive(cat, draft) {
   const skillsImproved = Object.values(draft.ranks ?? {}).filter(r => r > 0).length;
   const talents = draft.talents.map(u => cat.byUuid.get(u)).filter(Boolean);
   const techniques = draft.techniques.map(u => cat.byUuid.get(u)).filter(Boolean);
-  const rp = { advances: 0, ranks: 0, talents: 0, techniques: 0, patronage: 0, outsiders: 0 };
+  const spells = draft.spells.map(u => cat.byUuid.get(u)).filter(Boolean);
+  const rp = { advances: 0, ranks: 0, talents: 0, techniques: 0, patronage: 0, outsiders: 0, spells: 0 };
   for (const k of Object.keys(ATTRIBUTES)) rp.advances += (Number(draft.advances?.[k]) || 0) * advanceCost(draft, k);
   for (const [k, r] of Object.entries(draft.ranks ?? {})) rp.ranks += (Number(r) || 0) * rankCost(draft, k);
   for (const t of talents) rp.talents += itemCost(t);
   for (const t of techniques) rp.techniques += itemCost(t);
   for (const p of draft.patronage) rp.patronage += 3 * (Number(p.level) || 0);
   rp.outsiders = Math.max(0, draft.outsiders.length - 1) * 2;
+  // Wortcunning Spells: 1 RP each, bought only at character creation (p.89); Witch's Blood gives one.
+  const spellsFree = freeSpells(cat, draft);
+  rp.spells = Math.max(0, spells.length - spellsFree);
+  // World option: the most expensive Talent and the most expensive Technique are free.
+  const free = { talent: null, technique: null };
+  if (freeTalentTechnique()) {
+    const dearest = list => list.reduce((best, t) => (!best || itemCost(t) > itemCost(best) ? t : best), null);
+    free.talent = dearest(talents);
+    free.technique = dearest(techniques);
+    if (free.talent) rp.talents -= itemCost(free.talent);
+    if (free.technique) rp.techniques -= itemCost(free.technique);
+  }
   rp.spent = Object.values(rp).reduce((a, n) => a + n, 0);
   rp.total = STARTING_RP;
   rp.left = STARTING_RP - rp.spent;
@@ -238,7 +263,8 @@ export function derive(cat, draft) {
   const pathTechniques = techniques.filter(t => ["path", "servitor"].includes(t.system.kind || "path"));
   const weaponTech = skill => techniques.filter(t => t.system.kind === "weapon" && prerequisiteSkill(t) === skill).length;
   return {
-    attributes, secondary, rolled, mods, rp, skillsImproved, talents, techniques,
+    attributes, secondary, rolled, mods, rp, skillsImproved, talents, techniques, spells, spellsFree,
+    free: { talent: free.talent?.uuid ?? "", technique: free.technique?.uuid ?? "" },
     counts: {
       talents: talents.length, techniques: pathTechniques.length,
       weaponMelee: weaponTech("melee"), weaponRanged: weaponTech("ranged")
@@ -299,6 +325,7 @@ export function validate(cat, draft, d = derive(cat, draft)) {
   }
   for (const t of d.talents) if (t.system.path && t.system.path !== draft.path) err("rewards", `${t.name} belongs to another Path.`);
   for (const p of draft.patronage) if (!String(p.name ?? "").trim()) warn("rewards", "A Patronage has no patron named.");
+  if (d.spellsFree && d.spells.length < d.spellsFree) warn("rewards", "Witch's Blood: choose the Wortcunning Spell the Blackbird begins with.");
   if (d.talents.length && !draft.slotted.talent) warn("rewards", "No Talent chosen for the Talent slot.");
   if (d.techniques.length && !draft.slotted.technique && !draft.slotted.accouterment) warn("rewards", "No Technique chosen for a slot.");
 
@@ -351,6 +378,7 @@ export async function buildActorData(cat, draft, ownerId) {
   if (alignment) await add(alignment.uuid);
   for (const t of draft.trappings) await add(t.uuid, { system: { quantity: Math.max(1, Number(t.qty) || 1) } });
   for (const u of draft.talents) await add(u, { system: { slotted: draft.slotted.talent === u } });
+  for (const u of draft.spells) await add(u, { system: { learned: true } });
   for (const u of draft.techniques) await add(u, { system: { slotted: draft.slotted.technique === u || draft.slotted.accouterment === u } });
   // A Weapon Technique brings its weapon, unless one is already among the Trappings.
   const wnorm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

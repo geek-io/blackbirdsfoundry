@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from "./config.mjs?v=0.6.0";
+import { SYSTEM_ID } from "./config.mjs?v=0.6.1";
 
 const { DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

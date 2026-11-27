@@ -2,13 +2,13 @@
  * The Charactermancer: build a Blackbird step by step (pp.41–42), save the draft to chat, let the Fateweaver review it,
  * and make it flesh in the Actors tab. Nothing is saved until Save is pressed; the chat card is the draft's home.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.0";
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.0";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.1";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.1";
 import {
   STEPS, STATUS, STARTING_RP, ATTRIBUTE_FORMULA, TIER, LINEAGE_LABEL, blankDraft, normalizeDraft, loadCatalog,
   baseAncestry, lineageOf, lineagesFor, innateGifts, choiceGifts, modifierMode, derive, validate, itemCost,
-  prerequisiteSkill, rankCost, buildActorData
-} from "./charactermancer-rules.mjs?v=0.6.0";
+  prerequisiteSkill, rankCost, buildActorData, freeTalentTechnique
+} from "./charactermancer-rules.mjs?v=0.6.1";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -260,6 +260,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
     }));
     const row = e => ({
       uuid: e.uuid, name: e.name, img: e.img, cost: itemCost(e), prerequisite: e.system.prerequisite,
+      free: d.free.talent === e.uuid || d.free.technique === e.uuid,
       chosen: draft.talents.includes(e.uuid) || draft.techniques.includes(e.uuid),
       slottedTalent: draft.slotted.talent === e.uuid, slottedTechnique: draft.slotted.technique === e.uuid, slottedAcc: draft.slotted.accouterment === e.uuid,
       kind: e.system.kind || "path", accEligible: ["weapon", "servitor"].includes(e.system.kind), ready: (() => {
@@ -274,8 +275,10 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
     const servitorTechniques = cat.techniques.filter(t => t.system.kind === "servitor").sort(byName).map(row);
     const imps = cat.imps.slice().sort(byName).map(e => ({ uuid: e.uuid, name: e.name, img: e.img, chosen: draft.outsiders.includes(e.uuid), domains: e.system.domains }));
     const patronage = draft.patronage.map((p, i) => ({ ...p, index: i, cost: 3 * (Number(p.level) || 0) }));
+    const spells = cat.spells.slice().sort(byName).map(e => ({ uuid: e.uuid, name: e.name, img: e.img, chosen: draft.spells.includes(e.uuid) }));
     return {
-      path, advances, skills, talents, pathTechniques, weaponTechniques, servitorTechniques, imps, patronage,
+      path, advances, skills, talents, pathTechniques, weaponTechniques, servitorTechniques, imps, patronage, spells,
+      spellsFree: d.spellsFree, freeTalentTechnique: freeTalentTechnique(),
       maxSkills: d.secondary?.skillImprovements ?? "—", outsiderFreeUsed: draft.outsiders.length > 0
     };
   }
@@ -304,6 +307,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
         path: PATHS[draft.path]?.label ?? "", skills: skills.join(", "),
         talents: names(draft.talents).join(", "), techniques: names(draft.techniques).join(", "),
         outsiders: names(draft.outsiders).join(", "),
+        spells: names(draft.spells).join(", "),
         patronage: draft.patronage.map(p => `${p.name || "?"} ${p.level}`).join(", "),
         trappings: draft.trappings.map(t => `${t.name}${t.qty > 1 ? ` ×${t.qty}` : ""}`).join(", ")
       },

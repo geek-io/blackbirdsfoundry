@@ -11,6 +11,14 @@ A Foundry VTT v14 game system for *Blackbirds*, the grim & perilous dark fantasy
 All my work is always free, but a little bit of help is always appreciated!  
 <a href="https://patreon.com/geekioshow"><img src="assets/Patreon-Logo.png" alt="All my work is always free, but a little bit of help is always appreciated" width="240"></a>
 
+# v 0.6.1
+
+- **Wortcunning Spells in the Charactermancer.** The Reward Points step lists every Wortcunning Spell at 1 RP each, as the book allows only at character creation. The chosen spells come with the Blackbird when it is made flesh.
+- **Witch's Blood gives its spell.** In the Charactermancer, a Blackbird with Witch's Blood gets one Wortcunning Spell free, and the review warns until it is chosen. Dropping Witch's Blood on a Blackbird with no spells asks which one they know.
+- **Optional: a free Talent and a free Technique.** A new world setting, *Charactermancer: a free Talent and a free Technique*. When it is on, the most expensive Talent and the most expensive Technique a player picks cost no RP.
+- **Optional: the Zweihänder Reforged Peril Condition Track.** A new world setting. Peril runs Fine → Imperiled → −5% → −10% → −15% → Exhausted! (−20%) to Skill Tests, in place of ignored Skill Ranks, and Exhausted! does not incapacitate. Printed Antagonist attacks, Dodges and Parries take the penalty too.
+  - On first reaching **Exhausted!**, a card offers to record the Affliction. It counts the Afflictions and Injuries, and at 4 or more warns that the Blackbird is Slain! unless they take a **permanent Scar**, which the card can record as a Bane.
+
 # v 0.6.0
 
 - **"World Beings" are now Antagonists**, everywhere they are named.

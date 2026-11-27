@@ -1,7 +1,7 @@
 import {
   SYSTEM_ID, ATTRIBUTES, PATHS, DIFFICULTIES, DAMAGE_ATTRIBUTES, DEGRADATION, OUTSIDER_STATIONS, AGREEMENTS,
   INJURY_SEVERITY, TECHNIQUE_KINDS, ANCESTRIES, TIERS, OUTSIDER_KNOWLEDGE
-} from "../config.mjs?v=0.6.0";
+} from "../config.mjs?v=0.6.1";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const TextEditor = () => foundry.applications.ux.TextEditor.implementation;

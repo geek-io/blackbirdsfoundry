@@ -1,4 +1,4 @@
-import { SYSTEM_ID, DIFFICULTIES } from "./config.mjs?v=0.6.0";
+import { SYSTEM_ID, DIFFICULTIES } from "./config.mjs?v=0.6.1";
 
 /**
  * Optional rules from the "Heavy is the Crown" Rules Codex (Blackbirds 1.5 draft).
@@ -105,8 +105,8 @@ async function setOnFire(actor, dice) {
  * Coordination test; every 4 grows their own pool for next Turn.
  */
 export async function exposeToFlames(actor, dice, { source = "Flames" } = {}) {
-  const { applyDamage } = await import("./rolls.mjs?v=0.6.0");
-  const { executeSkillTest } = await import("./rolls.mjs?v=0.6.0");
+  const { applyDamage } = await import("./rolls.mjs?v=0.6.1");
+  const { executeSkillTest } = await import("./rolls.mjs?v=0.6.1");
   const burning = onFirePool(actor);
   const total = dice + burning;
   const roll = await new Roll(`${total}d4`).evaluate();
@@ -129,7 +129,7 @@ export async function exposeToFlames(actor, dice, { source = "Flames" } = {}) {
 export async function burnTurn(actor) {
   const pool = onFirePool(actor);
   if (!pool) return;
-  const { applyDamage } = await import("./rolls.mjs?v=0.6.0");
+  const { applyDamage } = await import("./rolls.mjs?v=0.6.1");
   const roll = await new Roll(`${pool}d4`).evaluate();
   await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `On Fire: ${pool}d4` });
   const fours = roll.dice[0].results.filter(r => r.result === 4).length;
@@ -141,7 +141,7 @@ export async function burnTurn(actor) {
 export async function douse(actor) {
   const pool = onFirePool(actor);
   if (!pool) return ui.notifications.info(`${actor.name} is not On Fire.`);
-  const { executeSkillTest } = await import("./rolls.mjs?v=0.6.0");
+  const { executeSkillTest } = await import("./rolls.mjs?v=0.6.1");
   const input = await foundry.applications.api.DialogV2.wait({
     window: { title: `Douse the flames — ${actor.name}`, icon: "ra ra-water-drop" },
     classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 },

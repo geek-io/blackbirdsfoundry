@@ -180,7 +180,8 @@
 {{#if is.rewards}}
 <h2><i class="ra ra-feather-wing"></i> Spend {{startingRP}} Reward Points</h2>
 {{#unless path}}<p class="bb-cm-banner changes">Choose a starting Path first: it decides what is unlocked and which Talents and Techniques are open.</p>{{/unless}}
-<p class="bb-cm-hint">Basic Tier: unlocked Bonus Advances and Skill Ranks cost 1 RP, locked ones 2 RP. At most {{tier.maxAdvances}} Advances per Bonus, {{tier.maxRanks}} Rank per Skill, and {{maxSkills}} Skills improved. Talents 1 RP, Techniques 2 RP, Weapon Techniques 1 RP, Patronage 3 RP a level. Unspent RP are kept.</p>
+<p class="bb-cm-hint">Basic Tier: unlocked Bonus Advances and Skill Ranks cost 1 RP, locked ones 2 RP. At most {{tier.maxAdvances}} Advances per Bonus, {{tier.maxRanks}} Rank per Skill, and {{maxSkills}} Skills improved. Talents 1 RP, Techniques 2 RP, Weapon Techniques 1 RP, Wortcunning Spells 1 RP, Patronage 3 RP a level. Unspent RP are kept.</p>
+{{#if freeTalentTechnique}}<p class="bb-cm-banner ok"><i class="ra ra-feather-wing"></i> The Fateweaver grants a free Talent and a free Technique: the most expensive of each you choose costs no RP.</p>{{/if}}
 
 <div class="bb-cm-grid two">
   <div>
@@ -230,7 +231,7 @@
       {{#each talents}}
       <li class="{{#if chosen}}chosen{{/if}}">
         <a class="bb-cm-check" data-action="toggleItem" data-list="talents" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
-        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{cost}} RP</span>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{#if free}}free{{else}}{{cost}} RP{{/if}}</span>
         {{#if chosen}}<a class="bb-cm-slot {{#if slottedTalent}}on{{/if}}" data-action="slot" data-slot="talent" data-uuid="{{uuid}}" data-tooltip="Slotted at the first Weaving"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
       </li>
       {{else}}<li class="bb-cm-empty">Choose a Path to see its Talents.</li>{{/each}}
@@ -245,6 +246,16 @@
       </li>
       {{/each}}
     </ul>
+
+    <h3>Wortcunning Spells <small>(1 RP each; bought only now — afterwards they must be learned in play{{#if spellsFree}}; Witch's Blood gives {{spellsFree}} free{{/if}})</small></h3>
+    <ul class="bb-cm-list bb-cm-buy">
+      {{#each spells}}
+      <li class="{{#if chosen}}chosen{{/if}}">
+        <a class="bb-cm-check" data-action="toggleItem" data-list="spells" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a>
+      </li>
+      {{else}}<li class="bb-cm-empty">No Wortcunning Spells in the compendium.</li>{{/each}}
+    </ul>
   </div>
   <div>
     <h3>Techniques <small>({{d.counts.techniques}}/3)</small></h3>
@@ -252,7 +263,7 @@
       {{#each pathTechniques}}
       <li class="{{#if chosen}}chosen{{/if}}">
         <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
-        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{cost}} RP</span>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{#if free}}free{{else}}{{cost}} RP{{/if}}</span>
         {{#if chosen}}<a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="Slotted at the first Weaving"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
       </li>
       {{else}}<li class="bb-cm-empty">Choose a Path to see its Techniques.</li>{{/each}}
@@ -262,7 +273,7 @@
       {{#each servitorTechniques}}
       <li class="{{#if chosen}}chosen{{/if}} {{#unless ready}}unready{{/unless}}">
         <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
-        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}} · {{cost}} RP</span>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}} · {{#if free}}free{{else}}{{cost}} RP{{/if}}</span>
         {{#if chosen}}<a class="bb-cm-slot {{#if slottedAcc}}on{{/if}}" data-action="slot" data-slot="accouterment" data-uuid="{{uuid}}" data-tooltip="In the Accouterment Slot"><i class="fa-solid fa-shield-halved"></i></a>
         <a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="In the Technique slot"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
       </li>
@@ -273,7 +284,7 @@
       {{#each weaponTechniques}}
       <li class="{{#if chosen}}chosen{{/if}} {{#unless ready}}unready{{/unless}}">
         <a class="bb-cm-check" data-action="toggleItem" data-list="techniques" data-uuid="{{uuid}}"><i class="fa-regular {{#if chosen}}fa-square-check{{else}}fa-square{{/if}}"></i></a>
-        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}}</span>
+        <a data-action="openDoc" data-uuid="{{uuid}}">{{name}}</a> <span class="bb-cm-tag">{{prerequisite}}{{#if free}} · free{{/if}}</span>
         {{#if chosen}}<a class="bb-cm-slot {{#if slottedAcc}}on{{/if}}" data-action="slot" data-slot="accouterment" data-uuid="{{uuid}}" data-tooltip="In the Accouterment Slot"><i class="fa-solid fa-shield-halved"></i></a>
         <a class="bb-cm-slot {{#if slottedTechnique}}on{{/if}}" data-action="slot" data-slot="technique" data-uuid="{{uuid}}" data-tooltip="In the Technique slot"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
       </li>
@@ -328,6 +339,7 @@
   <tr><th>Talents</th><td>{{summary.talents}}</td></tr>
   <tr><th>Techniques</th><td>{{summary.techniques}}</td></tr>
   <tr><th>Outsiders</th><td>{{summary.outsiders}}</td></tr>
+  <tr><th>Wortcunning Spells</th><td>{{summary.spells}}</td></tr>
   <tr><th>Patronage</th><td>{{summary.patronage}}</td></tr>
   <tr><th>Trappings</th><td>{{summary.trappings}}</td></tr>
   <tr><th>Reward Points</th><td>{{d.rp.spent}} spent, {{d.rp.left}} left</td></tr>

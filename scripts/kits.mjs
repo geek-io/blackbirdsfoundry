@@ -1,4 +1,4 @@
-import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.0";
+import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.1";
 
 /**
  * Gear that comes with Paths and Weapon Techniques.
@@ -124,8 +124,38 @@ export async function weaponForTechnique(technique) {
   return hit ? pack.getDocument(hit._id) : null;
 }
 
-/** A Blackbird who learns a Weapon Technique without the weapon gets one. */
+/** Witch's Blood (p.50): the Blackbird begins with a Wortcunning Spell of their choosing. */
+export async function offerWitchsBloodSpell(actor) {
+  const pack = game.packs.get(`${SYSTEM_ID}.theurgy`);
+  if (!pack) return;
+  const spells = (await pack.getIndex()).filter(e => e.type === "spell").sort((a, b) => a.name.localeCompare(b.name));
+  if (!spells.length) return;
+  const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
+  const id = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Witch’s Blood — ${actor.name}`, icon: "ra ra-flower" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 },
+    content: `<div class="bb-dialog"><p>Witch’s Blood: ${esc(actor.name)} begins the Weaving knowing one Wortcunning Spell.</p>
+      <div class="form-group"><label>Spell</label><select name="id">${spells.map(e => `<option value="${e._id}">${esc(e.name)}</option>`).join("")}</select></div></div>`,
+    buttons: [{ action: "ok", label: "Learn it", default: true, callback: (e, b) => b.form.elements.id.value }, { action: "skip", label: "Not now" }],
+    rejectClose: false
+  });
+  if (!id || id === "skip") return;
+  const doc = await pack.getDocument(id);
+  if (!doc) return;
+  const obj = doc.toObject();
+  delete obj._id;
+  obj._stats = { ...(obj._stats ?? {}), compendiumSource: doc.uuid };
+  obj.system.learned = true;
+  await actor.createEmbeddedDocuments("Item", [obj], { bbNoKit: true });
+}
+
+/** A Blackbird who learns a Weapon Technique without the weapon gets one; Witch's Blood offers its spell. */
 export function registerKitHooks() {
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user.id || options.bbNoKit) return;
+    const owner = item.parent;
+    if (owner?.documentName === "Actor" && owner.type === "blackbird" && item.type === "boon" && /witch.s blood/i.test(item.name)
+      && !owner.items.some(i => i.type === "spell")) return offerWitchsBloodSpell(owner);
+  });
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId !== game.user.id || options.bbNoKit) return;
     const actor = item.parent;

@@ -2,19 +2,20 @@
  * Blackbirds RPG — Foundry VTT v14 game system.
  * "To be reborn, one must die."
  */
-import { migrateOutsiderSecrets, migrateServitorTechniques } from "./outsiders.mjs?v=0.6.0";
-import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES } from "./config.mjs?v=0.6.0";
-import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.0";
-import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.0";
-import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.0";
-import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.0";
-import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.0";
-import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.0";
-import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.0";
-import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.0";
-import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.0";
-import { registerKitHooks } from "./kits.mjs?v=0.6.0";
-import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.0";
+import { migrateOutsiderSecrets, migrateServitorTechniques } from "./outsiders.mjs?v=0.6.1";
+import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES } from "./config.mjs?v=0.6.1";
+import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.1";
+import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.1";
+import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.1";
+import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.1";
+import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.1";
+import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.1";
+import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.1";
+import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.1";
+import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.1";
+import { registerKitHooks } from "./kits.mjs?v=0.6.1";
+import { registerPerilSettings, registerPerilHooks } from "./peril.mjs?v=0.6.1";
+import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.1";
 
 const T = p => `systems/${SYSTEM_ID}/templates/${p}`;
 
@@ -62,8 +63,14 @@ Hooks.once("init", () => {
     hint: "Each Combat Round begins with a fresh Initiative roll for everyone (p.164). Turn off to keep the Opening Round's ladder.",
     scope: "world", config: true, type: Boolean, default: true
   });
+  game.settings.register(SYSTEM_ID, "ccFreeTalentTechnique", {
+    name: "Charactermancer: a free Talent and a free Technique",
+    hint: "New Blackbirds start with one Talent and one Technique at no RP cost: the most expensive of each the player chooses is free.",
+    scope: "world", config: true, type: Boolean, default: false
+  });
   registerFortuneSettings();
   registerRules15Settings();
+  registerPerilSettings();
 
   Handlebars.registerHelper("bbQualities", text => {
     const esc = foundry.utils.escapeHTML ?? (t => Handlebars.escapeExpression(t));
@@ -89,6 +96,7 @@ Hooks.once("init", () => {
   registerCharactermancerHooks();
   registerAlignmentHooks();
   registerKitHooks();
+  registerPerilHooks();
 });
 
 Hooks.once("ready", () => {

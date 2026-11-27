@@ -1,13 +1,13 @@
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.0";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.1";
 import {
-  SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, DAMAGE_TRACK, PERIL_TRACK, ANCESTRIES, SIZES,
+  SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, DAMAGE_TRACK, PERIL_TRACK, perilTrack, ANCESTRIES, SIZES,
   OUTSIDER_STATIONS, AGREEMENTS, OUTSIDER_KNOWLEDGE, DEGRADATION, DEGRADATION_EFFECTS, CONDITIONS, ACCOUTERMENT_KINDS
-} from "../config.mjs?v=0.6.0";
-import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.0";
-import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.0";
-import { spendFortune } from "../fortune.mjs?v=0.6.0";
-import { offerStartingKit } from "../kits.mjs?v=0.6.0";
-import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.0";
+} from "../config.mjs?v=0.6.1";
+import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.1";
+import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.1";
+import { spendFortune } from "../fortune.mjs?v=0.6.1";
+import { offerStartingKit } from "../kits.mjs?v=0.6.1";
+import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.1";
 
 /** A Sigil (Sigils for Blackbirds): a Talent that holds its slot for good. */
 export const isSigil = item => item?.type === "talent" && (item.flags?.blackbirdsfoundry?.sigil || /^Sigil of /i.test(item.name));
@@ -209,7 +209,8 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     const half = Math.ceil(skills.length / 2);
     context.skillColumns = [skills.slice(0, half), skills.slice(half)];
     context.damageTrack = DAMAGE_TRACK.map((t, i) => ({ ...t, index: i, active: sys.damage.value === i, passed: i <= sys.damage.value && i > 0 }));
-    context.perilTrack = PERIL_TRACK.map((t, i) => ({ ...t, index: i, active: sys.peril.value === i, passed: i <= sys.peril.value && i > 0 }));
+    const pv = Math.min(sys.peril.value, sys.peril.max ?? 6);
+    context.perilTrack = perilTrack().map((t, i) => ({ ...t, index: i, active: pv === i, passed: i <= pv && i > 0 }));
     context.dt = sys.damageThreshold;
     context.pt = sys.perilThreshold;
 

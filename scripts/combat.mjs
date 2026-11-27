@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from "./config.mjs?v=0.6.0";
+import { SYSTEM_ID } from "./config.mjs?v=0.6.1";
 
 /**
  * Initiative Ladder (p.164–165): 1d10 + Initiative, ties broken by [PB].

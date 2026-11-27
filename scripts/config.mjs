@@ -4,7 +4,7 @@
  */
 
 export const SYSTEM_ID = "blackbirdsfoundry";
-export const SYSTEM_VERSION = "0.6.0";
+export const SYSTEM_VERSION = "0.6.1";
 
 /** The seven Primary Attributes (p.73–74). */
 export const ATTRIBUTES = {
@@ -114,6 +114,25 @@ export const PERIL_TRACK = [
   { label: "Level 5", short: "5", ignore: 3, note: "Ignore 3 Skill Ranks" },
   { label: "Incapacitated!", short: "✖", ignore: 3, note: "No Skill test can succeed" }
 ];
+
+/** Peril Condition Track, Zweihänder Reforged (optional rule): a flat penalty to Skill Tests instead of ignored Ranks. */
+export const PERIL_TRACK_REFORGED = [
+  { label: "Fine", short: "—", ignore: 0, penalty: 0 },
+  { label: "Imperiled", short: "I", ignore: 0, penalty: 0, note: "Operating under minimal strain" },
+  { label: "−5% to Skill Tests", short: "−5", ignore: 0, penalty: 5, note: "Blood running hot, labored breathing" },
+  { label: "−10% to Skill Tests", short: "−10", ignore: 0, penalty: 10, note: "The body gives way to fatigue" },
+  { label: "−15% to Skill Tests", short: "−15", ignore: 0, penalty: 15, note: "Toiling with every step, vision blurred" },
+  { label: "Exhausted! −20% to Skill Tests", short: "✖", ignore: 0, penalty: 20, exhausted: true, note: "Suffer an Affliction on first reaching it" }
+];
+
+/** True when the world uses the Zweihänder Reforged Peril Condition Track. */
+export function reforgedPeril() {
+  try { return !!game.settings.get(SYSTEM_ID, "reforgedPeril"); } catch { return false; }
+}
+/** The Peril Condition Track in use. */
+export const perilTrack = () => (reforgedPeril() ? PERIL_TRACK_REFORGED : PERIL_TRACK);
+/** The last step of the Peril Condition Track in use (6, or 5 under Reforged). */
+export const perilMax = () => perilTrack().length - 1;
 
 /** Weapon damage attributes. */
 export const DAMAGE_ATTRIBUTES = {

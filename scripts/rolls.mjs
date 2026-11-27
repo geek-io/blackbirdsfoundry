@@ -1,6 +1,6 @@
-import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.0";
-import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.0";
-import { spendFortune } from "./fortune.mjs?v=0.6.0";
+import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.1";
+import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.1";
+import { spendFortune } from "./fortune.mjs?v=0.6.1";
 const INJURY_DIE_FACES = { moderate: 4, serious: 6, grievous: 8 };
 
 const { DialogV2 } = foundry.applications.api;
@@ -194,6 +194,7 @@ export function skillBreakdown(actor, skillKey, modifiers = []) {
   const lines = [`${ATTRIBUTES[attrKey].label} ${attr.value}%`];
   if (skill.ranks) lines.push(`${skill.effectiveRanks} of ${skill.ranks} Skill Rank${skill.ranks > 1 ? "s" : ""} ${signed(skill.effectiveRanks * 10)}`);
   if (sys.perilIgnore && skill.ranks) lines.push(`Peril: ignore ${sys.perilIgnore} Skill Rank${sys.perilIgnore > 1 ? "s" : ""}`);
+  if (sys.perilPenalty) lines.push(`Peril ${signed(-sys.perilPenalty)}%`);
   if (skill.mod) lines.push(`Skill modifier ${signed(skill.mod)}`);
   return lines.concat(modifiers);
 }
@@ -212,6 +213,7 @@ export async function rollSkill(actor, skillKey, opts = {}) {
   const notes = [];
   if (skill.untrained) notes.push("Special Skill without Ranks: Flip to Fail (p.97)");
   if (sys.perilIgnore) notes.push(`Peril: ignoring ${sys.perilIgnore} Skill Rank(s)`);
+  if (sys.perilPenalty) notes.push(`Peril: ${signed(-sys.perilPenalty)}% to Skill Tests (included)`);
   if (sys.incapacitated) notes.push("Incapacitated! — no test can succeed");
   if (sys.geasPenalty) notes.push(`Profane Geas: Tithe ${sys.geas.tithe}, −${sys.geasPenalty} applied automatically`);
   const input = opts.skipDialog ? { difficulty: opts.difficulty ?? "standard", modifier: opts.modifier ?? 0, flip: 0 } : await testDialog({
@@ -315,6 +317,7 @@ export async function rollAttack(actor, weapon) {
   if (printed) notes.push(`Printed attack chance ${w.chance}%`);
   if (!printed && skill.untrained) notes.push("Special Skill without Ranks: Flip to Fail");
   if (sys.perilIgnore && !printed) notes.push(`Peril: ignoring ${sys.perilIgnore} Skill Rank(s)`);
+  if (sys.perilPenalty) notes.push(`Peril: ${signed(-sys.perilPenalty)}% to Skill Tests${printed ? "" : " (included)"}`);
   if (w.degradation) notes.push(`Weapon is ${["", "Worn", "Frail", "Ruined"][w.degradation]}`);
   const input = await testDialog({ title: `${weapon.name} — ${actor.name}`, actor, base, notes, extraFields });
   if (!input) return;
@@ -372,6 +375,7 @@ export async function rollAttack(actor, weapon) {
 
   let result;
   if (printed) {
+    if (sys.perilPenalty) fixed.push({ label: "Peril", value: -sys.perilPenalty });
     const diff = DIFFICULTIES[input.difficulty] ?? DIFFICULTIES.standard;
     const mod = clamp(Number(input.modifier) || 0, -30, 30);
     const fixedTotal = fixed.reduce((a, m) => a + m.value, 0);
@@ -507,7 +511,7 @@ export async function rollDamage(message) {
     critical: ev.success && ev.critical, sublime: ev.outcome === "sublimeSuccess", punishing: test.punishing,
     charge: test.charge, extreme: test.extreme, extraDice, adaptable: !!input.adaptable, offhand: !!input.offhand, effort
   });
-  if (effort && (actor.isOwner || game.user.isGM)) await actor.update({ "system.peril.value": Math.min(6, actor.system.peril.value + 1) });
+  if (effort && (actor.isOwner || game.user.isGM)) await actor.update({ "system.peril.value": Math.min(perilMax(), actor.system.peril.value + 1) });
   const roll = await new Roll(formula, actor.getRollData()).evaluate();
   // 1.5 Injury dice: the worst Injury die is rolled against the first die of the chain; higher cancels every damage die.
   let total = roll.total;
@@ -666,10 +670,12 @@ export async function applyPeril(actor, amount, { source = "" } = {}) {
   const threshold = sys.perilThreshold.base;
   const levels = levelsFor(amount, threshold);
   const before = sys.peril.value;
-  const after = Math.min(6, before + (levels === 99 ? 6 : levels));
+  const max = perilMax();
+  const track = perilTrack();
+  const after = Math.min(max, before + (levels === 99 ? max : levels));
   const lines = [`${amount} Peril vs. Peril Threshold ${threshold}`];
   if (!levels) lines.push("They steel themselves; no Peril is taken.");
-  else lines.push(`Moves <strong>${Math.min(levels, 6)}</strong> level(s) down the Peril Condition Track: <strong>${PERIL_TRACK[after].label}</strong>${PERIL_TRACK[after].note ? ` — ${PERIL_TRACK[after].note}` : ""}.`);
+  else lines.push(`Moves <strong>${Math.min(levels, max)}</strong> level(s) down the Peril Condition Track: <strong>${track[after].label}</strong>${track[after].note ? ` — ${track[after].note}` : ""}.`);
   if (actor.isOwner || game.user.isGM) await actor.update({ "system.peril.value": after });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -729,6 +735,7 @@ export async function defend(actor, skillKey, attackMessage) {
     if (test.skillKey === "ranged" && shield?.hasQuality("protective") && shield.qualityValue("protective")) fixed.push({ label: "Protective", value: shield.qualityValue("protective") });
   }
   const printed = actor.type === "worldbeing" && (isParry ? actor.system.printed.parry : actor.system.printed.dodge);
+  if (printed && actor.system.perilPenalty) fixed.push({ label: "Peril", value: -actor.system.perilPenalty });
   const disoriented = actor.statuses.has("disoriented") ? 1 : 0;
   const label = isParry ? "Parry" : "Dodge";
   const input = await testDialog({
@@ -1027,7 +1034,7 @@ async function onChatAction(event, message) {
     case "spendFate": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { spendFate } = await import("./fate.mjs?v=0.6.0");
+      const { spendFate } = await import("./fate.mjs?v=0.6.1");
       return spendFate(actor, "to avoid being Slain!");
     }
     case "hideOfTitans": {
@@ -1050,6 +1057,13 @@ async function onChatAction(event, message) {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
       return takeDeathAffliction(actor);
+    }
+    case "exhaustedAffliction":
+    case "permanentScar": {
+      const actor = await fromUuid(btn.dataset.actor);
+      if (!actor?.isOwner) return;
+      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.1");
+      return action === "permanentScar" ? takePermanentScar(actor) : recordAffliction(actor);
     }
   }
 }

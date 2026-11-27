@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS, PERIL_TRACK, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.0";
+import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.1";
 
 const { fields } = foundry.data;
 const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
@@ -61,16 +61,22 @@ class CharacterBase extends foundry.abstract.TypeDataModel {
       sys.bonuses[key] = attr.bonus;
     }
 
-    const peril = PERIL_TRACK[sys.peril.value] ?? PERIL_TRACK[0];
+    const track = perilTrack();
+    const perilMax = track.length - 1;
+    sys.peril.max = perilMax;
+    const peril = track[Math.min(sys.peril.value, perilMax)] ?? track[0];
     sys.perilIgnore = peril.ignore;
-    sys.incapacitated = sys.peril.value >= 6;
+    // Zweihänder Reforged (optional): a flat penalty to Skill Tests, and Exhausted! never incapacitates.
+    sys.perilPenalty = peril.penalty ?? 0;
+    sys.perilExhausted = !!peril.exhausted;
+    sys.incapacitated = track === PERIL_TRACK && sys.peril.value >= 6;
     sys.slain = sys.damage.value >= 6;
 
     for (const [key, skill] of Object.entries(sys.skills)) {
       const cfg = SKILLS[key];
       const attr = sys.attributes[cfg.attribute];
       skill.effectiveRanks = Math.max(0, skill.ranks - sys.perilIgnore);
-      skill.base = attr.value + skill.effectiveRanks * 10 + skill.mod;
+      skill.base = attr.value + skill.effectiveRanks * 10 + skill.mod - sys.perilPenalty;
       skill.untrained = cfg.special && skill.ranks === 0;
       skill.label = cfg.label;
       skill.attribute = cfg.attribute;

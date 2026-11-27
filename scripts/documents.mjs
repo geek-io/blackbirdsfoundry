@@ -1,4 +1,4 @@
-import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK } from "./config.mjs?v=0.6.0";
+import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK, perilTrack } from "./config.mjs?v=0.6.1";
 
 export class BlackbirdsActor extends Actor {
   /** @override */
@@ -37,7 +37,7 @@ export class BlackbirdsActor extends Actor {
     }
     sys.finalizeThresholds?.(armorDT);
     sys.damageLabel = DAMAGE_TRACK[sys.damage.value]?.label ?? "";
-    sys.perilLabel = PERIL_TRACK[sys.peril.value]?.label ?? "";
+    sys.perilLabel = perilTrack()[Math.min(sys.peril.value, sys.peril.max ?? 6)]?.label ?? "";
   }
 
   /** @override */
