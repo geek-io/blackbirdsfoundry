@@ -2,20 +2,20 @@
  * Blackbirds RPG — Foundry VTT v14 game system.
  * "To be reborn, one must die."
  */
-import { migrateOutsiderSecrets, migrateServitorTechniques } from "./outsiders.mjs?v=0.6.1";
-import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES } from "./config.mjs?v=0.6.1";
-import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.1";
-import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.1";
-import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.1";
-import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.1";
-import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.1";
-import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.1";
-import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.1";
-import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.1";
-import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.1";
-import { registerKitHooks } from "./kits.mjs?v=0.6.1";
-import { registerPerilSettings, registerPerilHooks } from "./peril.mjs?v=0.6.1";
-import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.1";
+import { migrateOutsiderSecrets, migrateServitorTechniques } from "./outsiders.mjs?v=0.6.2";
+import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES } from "./config.mjs?v=0.6.2";
+import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.2";
+import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.2";
+import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.2";
+import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.2";
+import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.2";
+import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.2";
+import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.2";
+import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.2";
+import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.2";
+import { registerKitHooks } from "./kits.mjs?v=0.6.2";
+import { registerPerilSettings, registerPerilHooks } from "./peril.mjs?v=0.6.2";
+import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.2";
 
 const T = p => `systems/${SYSTEM_ID}/templates/${p}`;
 

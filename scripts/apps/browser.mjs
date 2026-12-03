@@ -1,4 +1,4 @@
-import { SYSTEM_ID, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.1";
+import { SYSTEM_ID, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.2";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

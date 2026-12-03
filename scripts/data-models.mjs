@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.1";
+import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.2";
 
 const { fields } = foundry.data;
 const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });

@@ -1,6 +1,6 @@
-import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.1";
-import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.1";
-import { spendFortune } from "./fortune.mjs?v=0.6.1";
+import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.2";
+import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.2";
+import { spendFortune } from "./fortune.mjs?v=0.6.2";
 const INJURY_DIE_FACES = { moderate: 4, serious: 6, grievous: 8 };
 
 const { DialogV2 } = foundry.applications.api;
@@ -1034,7 +1034,7 @@ async function onChatAction(event, message) {
     case "spendFate": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { spendFate } = await import("./fate.mjs?v=0.6.1");
+      const { spendFate } = await import("./fate.mjs?v=0.6.2");
       return spendFate(actor, "to avoid being Slain!");
     }
     case "hideOfTitans": {
@@ -1062,7 +1062,7 @@ async function onChatAction(event, message) {
     case "permanentScar": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.1");
+      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.2");
       return action === "permanentScar" ? takePermanentScar(actor) : recordAffliction(actor);
     }
   }

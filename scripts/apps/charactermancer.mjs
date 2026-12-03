@@ -2,13 +2,13 @@
  * The Charactermancer: build a Blackbird step by step (pp.41–42), save the draft to chat, let the Fateweaver review it,
  * and make it flesh in the Actors tab. Nothing is saved until Save is pressed; the chat card is the draft's home.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.1";
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.1";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.2";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.2";
 import {
   STEPS, STATUS, STARTING_RP, ATTRIBUTE_FORMULA, TIER, LINEAGE_LABEL, blankDraft, normalizeDraft, loadCatalog,
   baseAncestry, lineageOf, lineagesFor, innateGifts, choiceGifts, modifierMode, derive, validate, itemCost,
   prerequisiteSkill, rankCost, buildActorData, freeTalentTechnique
-} from "./charactermancer-rules.mjs?v=0.6.1";
+} from "./charactermancer-rules.mjs?v=0.6.2";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));

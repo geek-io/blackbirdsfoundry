@@ -1,4 +1,4 @@
-import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.1";
+import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.2";
 
 /**
  * Gear that comes with Paths and Weapon Techniques.

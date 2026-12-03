@@ -4,12 +4,16 @@ A Foundry VTT v14 game system for *Blackbirds*, the grim & perilous dark fantasy
 
 - System by: Geek IO Dev Team
 
-![Blackbirds](assets/blackbird.svg)  
+<img src="assets/blackbird.svg" alt="Blackbirds" width="560">
 
 [Official Geek IO Discord Link](https://www.geek-io.net/discord)  
 
 All my work is always free, but a little bit of help is always appreciated!  
 <a href="https://patreon.com/geekioshow"><img src="assets/Patreon-Logo.png" alt="All my work is always free, but a little bit of help is always appreciated" width="240"></a>
+
+# v 0.6.2
+
+- The README banner fits on GitHub: the tagline is no longer cut off, and the banner is shown at a smaller size.
 
 # v 0.6.1
 

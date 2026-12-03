@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from "./config.mjs?v=0.6.1";
+import { SYSTEM_ID } from "./config.mjs?v=0.6.2";
 
 /** Coin art for each face of the Fortune token (front: the wheel, back: the skull). */
 const COIN_ART = {

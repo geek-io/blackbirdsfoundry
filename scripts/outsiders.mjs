@@ -1,4 +1,4 @@
-import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.1";
+import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.2";
 
 /**
  * Outsiders (p.258–262, 352–379).

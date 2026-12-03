@@ -1,13 +1,13 @@
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.1";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.2";
 import {
   SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, DAMAGE_TRACK, PERIL_TRACK, perilTrack, ANCESTRIES, SIZES,
   OUTSIDER_STATIONS, AGREEMENTS, OUTSIDER_KNOWLEDGE, DEGRADATION, DEGRADATION_EFFECTS, CONDITIONS, ACCOUTERMENT_KINDS
-} from "../config.mjs?v=0.6.1";
-import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.1";
-import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.1";
-import { spendFortune } from "../fortune.mjs?v=0.6.1";
-import { offerStartingKit } from "../kits.mjs?v=0.6.1";
-import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.1";
+} from "../config.mjs?v=0.6.2";
+import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.2";
+import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.2";
+import { spendFortune } from "../fortune.mjs?v=0.6.2";
+import { offerStartingKit } from "../kits.mjs?v=0.6.2";
+import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.2";
 
 /** A Sigil (Sigils for Blackbirds): a Talent that holds its slot for good. */
 export const isSigil = item => item?.type === "talent" && (item.flags?.blackbirdsfoundry?.sigil || /^Sigil of /i.test(item.name));

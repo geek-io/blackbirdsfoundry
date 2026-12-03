@@ -2,7 +2,7 @@
   "id": "blackbirdsfoundry",
   "title": "Blackbirds RPG",
   "description": "A Foundry VTT v14 game system for Blackbirds, the grim & perilous dark fantasy RPG powered by Zweihänder. d100 Skill tests, Fortune and Fate, the Damage and Peril Condition Tracks, Talents and Techniques, and the Vitiations of the Outsiders.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14.369",
@@ -14,7 +14,7 @@
     }
   ],
   "esmodules": [
-    "scripts/entry-0.6.1.mjs"
+    "scripts/entry-0.6.2.mjs"
   ],
   "styles": [
     "styles/rpg-awesome.css",
@@ -294,7 +294,7 @@
   "secondaryTokenAttribute": "peril",
   "url": "https://github.com/geek-io/blackbirdsfoundry",
   "manifest": "https://github.com/geek-io/blackbirdsfoundry/releases/latest/download/system.json",
-  "download": "https://github.com/geek-io/blackbirdsfoundry/releases/download/v0.6.1/blackbirdsfoundry-0.6.1.zip",
+  "download": "https://github.com/geek-io/blackbirdsfoundry/releases/download/v0.6.2/blackbirdsfoundry-0.6.2.zip",
   "license": "LICENSE",
   "readme": "README.md"
 }
