@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.2";
+import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.3";
 
 const { fields } = foundry.data;
 const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
@@ -124,7 +124,9 @@ export class BlackbirdData extends CharacterBase {
         appearance: str(""), homeland: str("")
       }),
       skillsImproved: num(0, { min: 0 }),
-      // Nephilim only: the Profane Geas Tithe owed to an unnamed ancestral patron (p.69). Separate from theurgy.
+      // Tithe (p.254): one score owed to the Outsiders as a whole, the nephilim's Profane Geas included (p.69).
+      tithe: num(0, { min: 0, max: 999 }),
+      // Before 0.6.3 the Profane Geas Tithe was kept here, apart from each Outsider's. Read only by the migration.
       geas: new fields.SchemaField({ tithe: num(0, { min: 0, max: 30 }) }),
       biography: html()
     };
@@ -141,7 +143,9 @@ export class BlackbirdData extends CharacterBase {
     this.languageCount = b.fellowship >= 7 ? 3 : b.fellowship >= 4 ? 2 : b.fellowship >= 1 ? 1 : 0;
     this.rp.available = this.rp.earned - this.rp.spent;
     this.isNephilim = this.ancestry === "nephilim";
-    this.geasPenalty = this.isNephilim && this.geas.tithe >= 10 ? 10 : 0;
+    this.geasPenalty = this.isNephilim && this.tithe >= 10 ? 10 : 0;
+    // Theurgy: −10 to the roll and +1 Odic die for every 10 Tithe (p.260).
+    this.tithePenalty = Math.floor(this.tithe / 10) * 10;
     this.initiative = b.perception + 3 + this.modifiers.initiative;
     this.movement = b.agility + 3 + this.modifiers.movement;
     this.perilThreshold = CharacterBase.thresholdSteps(b.willpower + 3 + this.modifiers.perilThreshold);
@@ -377,6 +381,7 @@ export class OutsiderData extends ItemBase {
       ...super.defineSchema(),
       station: str("imp", { choices: ["imp", "villein", "lord"] }),
       agreement: str("rapport", { choices: ["none", "rapport", "communion", "pact"] }),
+      // Not used since 0.6.3: Tithe is one score on the Blackbird. Kept so the migration can read old worlds.
       tithe: num(0, { min: 0, max: 999 }),
       domains: str(""),
       vitiations: str(""),

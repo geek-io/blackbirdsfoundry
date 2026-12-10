@@ -1,6 +1,6 @@
-import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.2";
-import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.2";
-import { spendFortune } from "./fortune.mjs?v=0.6.2";
+import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.3";
+import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.3";
+import { spendFortune } from "./fortune.mjs?v=0.6.3";
 const INJURY_DIE_FACES = { moderate: 4, serious: 6, grievous: 8 };
 
 const { DialogV2 } = foundry.applications.api;
@@ -119,7 +119,7 @@ export async function testDialog({ title, actor, base, notes = [], extraFields =
     <div class="form-group"><label>Visibility</label><select name="messageMode">${messageModeOptions()}</select></div>
   </div>`;
   const result = await DialogV2.wait({
-    window: { title, icon: "ra ra-perspective-dice-random" },
+    window: { resizable: true, title, icon: "ra ra-perspective-dice-random" },
     classes: ["blackbirds", "bb-roll-dialog"],
     position: { width: 440 },
     content,
@@ -215,7 +215,7 @@ export async function rollSkill(actor, skillKey, opts = {}) {
   if (sys.perilIgnore) notes.push(`Peril: ignoring ${sys.perilIgnore} Skill Rank(s)`);
   if (sys.perilPenalty) notes.push(`Peril: ${signed(-sys.perilPenalty)}% to Skill Tests (included)`);
   if (sys.incapacitated) notes.push("Incapacitated! — no test can succeed");
-  if (sys.geasPenalty) notes.push(`Profane Geas: Tithe ${sys.geas.tithe}, −${sys.geasPenalty} applied automatically`);
+  if (sys.geasPenalty) notes.push(`Profane Geas: Tithe ${sys.tithe}, −${sys.geasPenalty} applied automatically`);
   const input = opts.skipDialog ? { difficulty: opts.difficulty ?? "standard", modifier: opts.modifier ?? 0, flip: 0 } : await testDialog({
     title: `${cfg.label} Test — ${actor.name}`, actor, base: skill.base, notes,
     difficulty: opts.difficulty ?? "standard", modifier: opts.modifier ?? 0, magic: opts.magic, extraFields: opts.extraFields ?? ""
@@ -231,7 +231,7 @@ export async function executeSkillTest(actor, skillKey, input, opts = {}) {
   const diff = DIFFICULTIES[input.difficulty] ?? DIFFICULTIES.standard;
   const rawMod = Number(input.modifier) || 0;
   const mod = opts.magic ? rawMod : clamp(rawMod, -30, 30);
-  if (sys.geasPenalty) opts = { ...opts, fixedModifiers: [...(opts.fixedModifiers ?? []), { label: `Profane Geas (Tithe ${sys.geas.tithe})`, value: -sys.geasPenalty }] };
+  if (sys.geasPenalty) opts = { ...opts, fixedModifiers: [...(opts.fixedModifiers ?? []), { label: `Profane Geas (Tithe ${sys.tithe})`, value: -sys.geasPenalty }] };
   const extraMods = (opts.fixedModifiers ?? []).reduce((a, m) => a + m.value, 0);
   const total = skill.base + mod + diff.mod + extraMods;
   let flip = Number(input.flip) || 0;
@@ -495,7 +495,7 @@ export async function rollDamage(message) {
     ${bleedTarget ? `<div class="form-group" data-tooltip="Spend one of ${esc(bleedTarget.name)}'s ${getTokens(bleedTarget).bleeding} Bleeding token(s)"><label>Cash in Bleeding</label><select name="bleed"><option value="">—</option><option value="die">+1d6 Damage</option><option value="explode">A damage die explodes (+1d6, exploding)</option></select></div>` : ""}
   </div>`;
   const input = await DialogV2.wait({
-    window: { title: `Damage — ${weapon.name}` }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 }, content, rejectClose: false,
+    window: { resizable: true, title: `Damage — ${weapon.name}` }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 }, content, rejectClose: false,
     buttons: [{ action: "ok", label: "Roll Damage", default: true, callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, { action: "cancel", label: "Cancel" }]
   });
   if (!input || input === "cancel") return;
@@ -687,7 +687,7 @@ export async function applyPeril(actor, amount, { source = "" } = {}) {
 export async function promptTrack(actor, kind) {
   const label = kind === "peril" ? "Peril" : "Damage";
   const value = await DialogV2.prompt({
-    window: { title: `Suffer ${label} — ${actor.name}` }, classes: ["blackbirds", "bb-roll-dialog"],
+    window: { resizable: true, title: `Suffer ${label} — ${actor.name}` }, classes: ["blackbirds", "bb-roll-dialog"],
     content: `<div class="bb-dialog"><div class="form-group"><label>${label} (number or formula)</label><input type="text" name="amount" value="${kind === "peril" ? "1d10+1" : "1d6"}" autofocus></div>
       ${kind === "damage" ? `<div class="form-group"><label>Piercing</label><input type="number" name="piercing" value="0" min="0" max="9"></div>` : ""}</div>`,
     ok: { label: "Apply", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
@@ -777,7 +777,7 @@ export async function castVitiation(actor, vitiation) {
   const outsiders = actor.items.filter(i => i.type === "outsider");
   const odweft = actor.system.skills.odweft;
   const outsiderOptions = outsiders.length
-    ? outsiders.map(o => `<option value="${o.id}">${esc(o.name)} (${OUTSIDER_STATIONS[o.system.station]}, ${o.system.agreement}, Tithe ${o.system.tithe})</option>`).join("")
+    ? outsiders.map(o => `<option value="${o.id}">${esc(o.name)} (${OUTSIDER_STATIONS[o.system.station]}, ${o.system.agreement})</option>`).join("")
     : `<option value="">No Outsider — Temporary Deal (Tithe set by the Fateweaver)</option>`;
   const extraFields = `
     <fieldset class="bb-fieldset"><legend>Vitiation</legend>
@@ -796,8 +796,10 @@ export async function castVitiation(actor, vitiation) {
   if (!(await actor.spendAP(VITIATION_AP[power], vitiation.name))) return;
   const agreement = outsider?.system.agreement ?? "none";
   const tithe = (TITHE_TABLE[agreement]?.[power] ?? 0) + (Number(input.extraTithe) || 0);
-  const newTithe = (outsider?.system.tithe ?? 0) + tithe;
-  if (outsider) await outsider.update({ "system.tithe": newTithe });
+  // One Tithe score for the Blackbird, whichever Outsider is called upon (p.254).
+  const oldTithe = actor.system.tithe ?? 0;
+  if (tithe && actor.type === "blackbird") await actor.adjustTithe(tithe, vitiation.name, { silent: true });
+  const newTithe = actor.type === "blackbird" ? actor.system.tithe : oldTithe;
   const focus = Number(input.focus) || 0;
   const fixed = [];
   if (focus) fixed.push({ label: `Focus ${focus}`, value: focus * 10 });
@@ -811,7 +813,7 @@ export async function castVitiation(actor, vitiation) {
   const sixes = odicRoll ? odicRoll.dice[0].results.filter(r => r.result === 6).length : 0;
   const levelText = vitiation.system.levels?.[power] ?? "";
   const extra = ev => `<div class="bb-notes">
-      <p><strong>${OUTSIDER_STATIONS[power]}</strong> Power Level${outsider ? ` via ${esc(outsider.name)}` : ""}. Tithe +${tithe} (now ${newTithe}).</p>
+      <p><strong>${OUTSIDER_STATIONS[power]}</strong> Power Level${outsider ? ` via ${esc(outsider.name)}` : ""}. Tithe +${newTithe - oldTithe} (now ${newTithe}).</p>
       ${vitiation.system.distance ? `<p>Distance: ${esc(vitiation.system.distance)} · Duration: ${esc(vitiation.system.duration)}</p>` : ""}
       ${levelText ? `<p>${esc(levelText)}</p>` : ""}
       <p class="bb-odic ${sixes ? "manifest" : ""}">Odic dice (${odicCount}): ${odicRoll ? odicRoll.dice[0].results.map(r => `<span class="${r.result === 6 ? "six" : ""}">${r.result}</span>`).join(" ") : "none"}${sixes ? ` — <strong>Odic Manifestation! (${sixes} × 6)</strong>` : ""}</p>
@@ -911,6 +913,8 @@ export async function castSpell(actor, spell) {
   const fixed = [];
   const prior = actor.getTurnCount("cast");
   if (prior) fixed.push({ label: `Spell #${prior + 1} this Turn`, value: -10 * prior });
+  // The Wortcunning test takes −10 for every 10 Tithe the caster has (p.289).
+  if (actor.system.tithePenalty) fixed.push({ label: `Tithe ${actor.system.tithe}`, value: -actor.system.tithePenalty });
   const r = await rollSkill(actor, "wortcunning", {
     difficulty: spell.system.difficulty || "standard", title: spell.name, subtitle: "Wortcunning Spell", kind: "spell", fixedModifiers: fixed,
     extra: () => spell.system.distance ? `<div class="bb-notes"><p>Distance: ${esc(spell.system.distance)} · Duration: ${esc(spell.system.duration)}</p></div>` : ""
@@ -1034,7 +1038,7 @@ async function onChatAction(event, message) {
     case "spendFate": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { spendFate } = await import("./fate.mjs?v=0.6.2");
+      const { spendFate } = await import("./fate.mjs?v=0.6.3");
       return spendFate(actor, "to avoid being Slain!");
     }
     case "hideOfTitans": {
@@ -1062,7 +1066,7 @@ async function onChatAction(event, message) {
     case "permanentScar": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.2");
+      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.3");
       return action === "permanentScar" ? takePermanentScar(actor) : recordAffliction(actor);
     }
   }
@@ -1089,7 +1093,7 @@ export async function takeDeathAffliction(actor) {
     .filter(d => d.folder?.name === group && d.folder?.folder?.name === "Death Afflictions");
   if (!docs.length) return ui.notifications.warn(`No ${group} Death Afflictions found in the compendium.`);
   const choice = await DialogV2.wait({
-    window: { title: `Death Affliction — ${actor.name}`, icon: "ra ra-skull" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 480 },
+    window: { resizable: true, title: `Death Affliction — ${actor.name}`, icon: "ra ra-skull" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 480 },
     content: `<div class="bb-dialog"><p>${esc(actor.name)} does not die. Choose a ${group} Death Affliction. It fills the highest-Tier Technique slot; they can never again gain Fate and gain Sealed Fate.</p>
       <div class="form-group"><label>Affliction</label><select name="id">${docs.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></div></div>`,
     buttons: [{ action: "ok", label: "Take it on", icon: "ra ra-skull", default: true, callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object.id }, { action: "cancel", label: "Cancel" }],

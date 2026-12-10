@@ -1,4 +1,4 @@
-import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.3";
 
 /**
  * Outsiders (p.258–262, 352–379).
@@ -108,4 +108,29 @@ export async function migrateServitorTechniques() {
   }
   await game.settings.set(SYSTEM_ID, "servitorKindMigrated", true);
   if (count) ui.notifications.info(`Blackbirds: ${count} Servitor Technique${count === 1 ? "" : "s"} may now occupy the Accouterment Slot.`);
+}
+
+/**
+ * One-time migration (0.6.3): Tithe is one score for the Blackbird (p.254). Before, each Outsider kept its own
+ * and the Profane Geas kept another; they are added together. Fateweaver only. Unlinked tokens are covered too.
+ */
+export async function migrateSingleTithe() {
+  if (!game.user.isActiveGM) return;
+  if (game.settings.get(SYSTEM_ID, "singleTitheMigrated")) return;
+  let count = 0;
+  const fix = async actor => {
+    if (actor?.type !== "blackbird") return;
+    const outsiders = actor.items.filter(i => i.type === "outsider" && i.system.tithe > 0);
+    const geas = actor.system.geas?.tithe ?? 0;
+    const total = outsiders.reduce((n, o) => n + o.system.tithe, 0) + geas;
+    if (!total) return;
+    const max = actor.system.isNephilim ? 30 : 999;
+    await actor.update({ "system.tithe": Math.min(max, (actor.system.tithe ?? 0) + total), "system.geas.tithe": 0 });
+    if (outsiders.length) await actor.updateEmbeddedDocuments("Item", outsiders.map(o => ({ _id: o.id, "system.tithe": 0 })));
+    count++;
+  };
+  for (const actor of game.actors) await fix(actor);
+  for (const scene of game.scenes) for (const token of scene.tokens) if (!token.actorLink) await fix(token.actor);
+  await game.settings.set(SYSTEM_ID, "singleTitheMigrated", true);
+  if (count) ui.notifications.info(`Blackbirds: Tithe is now one score. Added up the Tithe of ${count} Blackbird${count === 1 ? "" : "s"}.`);
 }

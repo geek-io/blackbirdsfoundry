@@ -5,7 +5,7 @@
   {{#each weapons}}
     <tr class="bb-item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
       <td><a data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Readied{{else}}Stowed{{/if}}"><i class="ra {{#if system.equipped}}ra-hand{{else}}ra-ammo-bag{{/if}}"></i></a></td>
-      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="rollAttack" data-tooltip="Attack">{{name}}</a></td>
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemExpand">{{name}}</a></td>
       <td><a data-action="rollAttack">{{chance}}%</a></td>
       <td>{{damage}}{{#if system.bane}} <span class="bb-tag">Bane</span>{{/if}}</td>
       <td>{{range}}{{#if system.reload}} · reload {{system.reload}} AP{{/if}}</td>

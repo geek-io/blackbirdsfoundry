@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID } from "./config.mjs?v=0.6.3";
 
 /** Coin art for each face of the Fortune token (front: the wheel, back: the skull). */
 const COIN_ART = {
@@ -79,17 +79,18 @@ export async function spendFortune(from = "fortune", reason = "") {
   return true;
 }
 
-/** Starting Fortune Pool = (non-aes player characters + Fateweaver) × 2 (p.24). */
+/** Starting Fortune Pool = (players logged in, less those playing an aes, + Fateweaver) × 2 (p.24). */
 export async function resetFortunePool() {
   if (!game.user.isGM) return;
-  const pcs = game.actors.filter(a => a.type === "blackbird" && a.hasPlayerOwner);
-  const counted = pcs.filter(a => !String(a.system.ancestry).toLowerCase().startsWith("aes")).length;
+  // Only the players at the table now: logged in and not a Fateweaver. Each is taken with their assigned character.
+  const pcs = game.users.filter(u => u.active && !u.isGM);
+  const counted = pcs.filter(u => !String(u.character?.system?.ancestry ?? "").toLowerCase().startsWith("aes")).length;
   const rules15 = (() => { try { return game.settings.get(SYSTEM_ID, "rules15.fortune"); } catch { return false; } })();
   // Book: (non-aes Blackbirds + Fateweaver) × 2. 1.5 Codex: × 3, and each aes adds 1 coin.
   const suggested = rules15 ? (counted + 1) * 3 + (pcs.length - counted) : (counted + 1) * 2;
   const value = await foundry.applications.api.DialogV2.prompt({
-    window: { title: "Begin a Weaving — Fortune Pool" }, classes: ["blackbirds", "bb-roll-dialog"],
-    content: `<div class="bb-dialog"><p>${pcs.length} Blackbird(s) owned by players${pcs.length !== counted ? `, ${pcs.length - counted} of them aes (${rules15 ? "1 coin each" : "not counted"})` : ""}.</p>${rules15 ? `<p class="hint">1.5 rule: (Blackbirds + Fateweaver) × 3.</p>` : ""}
+    window: { resizable: true, title: "Begin a Weaving — Fortune Pool" }, classes: ["blackbirds", "bb-roll-dialog"],
+    content: `<div class="bb-dialog"><p>${pcs.length} player(s) logged in${pcs.length ? ` (${pcs.map(u => esc(u.name)).join(", ")})` : ""}, plus the Fateweaver${pcs.length !== counted ? `, ${pcs.length - counted} of them aes (${rules15 ? "1 coin each" : "not counted"})` : ""}.</p>${rules15 ? `<p class="hint">1.5 rule: (Blackbirds + Fateweaver) × 3.</p>` : ""}
       <div class="form-group"><label>Fortune Pool</label><input type="number" name="fortune" value="${suggested}" min="0"></div>
       <p class="hint">Unspent Fortune does not carry over; Misfortune is cleared.</p></div>`,
     ok: { label: "Fill the pool", callback: (e, b) => Number(new foundry.applications.ux.FormDataExtended(b.form).object.fortune) },
@@ -108,7 +109,6 @@ export function renderFortunePanel() {
     el = document.createElement("section");
     el.id = "bb-fortune";
     el.classList.add("blackbirds");
-    document.body.appendChild(el);
     el.addEventListener("click", async ev => {
       const btn = ev.target.closest("[data-fortune]");
       if (!btn) return;
@@ -123,6 +123,10 @@ export function renderFortunePanel() {
       }
     });
   }
+  // Sit at the top of the player list, inside it, so the pool moves up as the list grows and never covers it.
+  const players = document.getElementById("players");
+  if (players) { if (el.parentElement !== players || players.firstElementChild !== el) players.prepend(el); el.classList.remove("floating"); }
+  else { if (!el.parentElement) document.body.appendChild(el); el.classList.add("floating"); }
   const p = pools();
   const gm = game.user.isGM;
   const coins = (n, cls) => Array.from({ length: Math.min(n, 16) }, () => `<span class="bb-coin-pip ${cls}"></span>`).join("") + (n > 16 ? `<span class="bb-coin-more">+${n - 16}</span>` : "");

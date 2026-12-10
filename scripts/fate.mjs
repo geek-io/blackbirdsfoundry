@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID } from "./config.mjs?v=0.6.3";
 
 const { DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -11,7 +11,7 @@ export async function spendFate(actor, reason = "") {
   if (!fate.has) return ui.notifications.warn(`${actor.name} holds no Fate.`);
   if (fate.spent) return ui.notifications.warn(`${actor.name} has already spent their Fate.`);
   const ok = await DialogV2.confirm({
-    window: { title: "Spend Fate" }, classes: ["blackbirds"],
+    window: { resizable: true, title: "Spend Fate" }, classes: ["blackbirds"],
     content: `<p>Turn ${esc(actor.name)}'s Fate amulet to tails${reason ? ` ${esc(reason)}` : ""}? Fate rewrites what has just happened, and is not easily Reclaimed.</p>`
   });
   if (!ok) return;
@@ -79,7 +79,7 @@ export async function rekindle(actor) {
   const sys = actor.system;
   const blocked = actor.statuses.has("bleeding") || actor.statuses.has("infected");
   const choice = await DialogV2.wait({
-    window: { title: `Rekindling — ${actor.name}` }, classes: ["blackbirds", "bb-roll-dialog"],
+    window: { resizable: true, title: `Rekindling — ${actor.name}` }, classes: ["blackbirds", "bb-roll-dialog"],
     content: `<div class="bb-dialog"><p>At least 8 hours of respite, with 6 hours of uninterrupted sleep.</p>
       ${blocked ? "<p class=\"bb-warning\">Bleeding or Infected: no levels of Damage or Peril are restored.</p>" : ""}
       <p>Extinguished Techniques Rekindle and Talents and Techniques may be reslotted.</p></div>`,

@@ -2,15 +2,15 @@
 <div class="bb-track bb-geas {{#if system.geasPenalty}}burdened{{/if}}">
   <div class="bb-track-head">
     <span><i class="ra ra-death-skull"></i> Profane Geas — Tithe</span>
-    <small>Ancestral patron unnamed · +1 every sunset · 10: −10 to all Skill tests · 30: Slain!</small>
+    <small>One Tithe for the patron and every Outsider · +1 every sunset · 10: −10 to all Skill tests · 30: Slain!</small>
   </div>
   <div class="bb-geas-row">
     <a class="bb-ap-btn" data-action="geasAdjust" data-delta="-1" data-tooltip="Reduce Tithe by 1">−</a>
     <span class="bb-geas-pips">{{#each geasPips}}<i class="bb-geas-pip {{#if filled}}filled{{/if}} {{#if mark}}mark{{/if}}" data-tooltip="Tithe {{n}}{{#if (eq n 10)}} — −10 to all Skill tests{{/if}}{{#if (eq n 30)}} — Slain!{{/if}}"></i>{{/each}}</span>
-    <strong class="bb-geas-value">{{system.geas.tithe}}</strong><span class="bb-geas-max">/30</span>
+    <strong class="bb-geas-value">{{system.tithe}}</strong><span class="bb-geas-max">/30</span>
     <a class="bb-ap-btn" data-action="geasAdjust" data-delta="1" data-tooltip="Increase Tithe by 1">+</a>
-    <a class="bb-link" data-action="geasSunset" data-tooltip="The sun sets: +1 Tithe"><i class="ra ra-moon-sun"></i> Sunset</a>
-    <a class="bb-link" data-action="geasReckoning" data-tooltip="Resolve a reckoning asked for or given by the patron"><i class="ra ra-scroll-unfurled"></i> Reckoning</a>
+    <a class="bb-link" data-action="geasSunset" data-tooltip="The sun sets: +1 Tithe, and +1/+2/+3 for each Pacted Imp/Villein/Lord"><i class="ra ra-moon-sun"></i> Sunset</a>
+    <a class="bb-link" data-action="geasReckoning" data-tooltip="Resolve a reckoning asked for or given by the patron or an Outsider"><i class="ra ra-scroll-unfurled"></i> Reckoning</a>
   </div>
   {{#if system.geasPenalty}}<div class="bb-track-state">The patron's due weighs on them: −10 to all Skill tests (applied automatically).</div>{{/if}}
 </div>

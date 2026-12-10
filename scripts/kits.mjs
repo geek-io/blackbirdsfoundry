@@ -1,4 +1,4 @@
-import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID, PATHS, STARTING_KITS } from "./config.mjs?v=0.6.3";
 
 /**
  * Gear that comes with Paths and Weapon Techniques.
@@ -73,7 +73,7 @@ export async function offerStartingKit(actor, pathKey) {
   </div>`;
   let extra = 2;
   const input = await foundry.applications.api.DialogV2.wait({
-    window: { title: `Starting Trappings — ${actor.name}`, icon: "ra ra-ammo-bag" }, classes: ["blackbirds", "bb-roll-dialog", "bb-kit-dialog"],
+    window: { resizable: true, title: `Starting Trappings — ${actor.name}`, icon: "ra ra-ammo-bag" }, classes: ["blackbirds", "bb-roll-dialog", "bb-kit-dialog"],
     position: { width: 520 }, content, rejectClose: false,
     buttons: [
       { action: "ok", label: "Take them", icon: "fa-solid fa-check", default: true, callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
@@ -132,7 +132,7 @@ export async function offerWitchsBloodSpell(actor) {
   if (!spells.length) return;
   const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
   const id = await foundry.applications.api.DialogV2.wait({
-    window: { title: `Witch’s Blood — ${actor.name}`, icon: "ra ra-flower" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 },
+    window: { resizable: true, title: `Witch’s Blood — ${actor.name}`, icon: "ra ra-flower" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 },
     content: `<div class="bb-dialog"><p>Witch’s Blood: ${esc(actor.name)} begins the Weaving knowing one Wortcunning Spell.</p>
       <div class="form-group"><label>Spell</label><select name="id">${spells.map(e => `<option value="${e._id}">${esc(e.name)}</option>`).join("")}</select></div></div>`,
     buttons: [{ action: "ok", label: "Learn it", default: true, callback: (e, b) => b.form.elements.id.value }, { action: "skip", label: "Not now" }],

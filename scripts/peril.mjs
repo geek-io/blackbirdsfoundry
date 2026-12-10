@@ -1,4 +1,4 @@
-import { SYSTEM_ID, reforgedPeril, perilMax } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID, reforgedPeril, perilMax } from "./config.mjs?v=0.6.3";
 
 /**
  * Optional rule: the Zweihänder Reforged Peril Condition Track.
@@ -56,7 +56,7 @@ export function exhaustedCard(actor) {
 
 async function namedEntry({ title, icon, label, placeholder, hint }) {
   return DialogV2.wait({
-    window: { title, icon }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 440 },
+    window: { resizable: true, title, icon }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 440 },
     content: `<div class="bb-dialog">
       <div class="form-group"><label>${label}</label><input type="text" name="name" placeholder="${esc(placeholder)}" autofocus></div>
       <div class="form-group stacked"><label>Effect and duration</label><textarea name="text" rows="4"></textarea></div>

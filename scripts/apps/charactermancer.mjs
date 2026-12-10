@@ -2,13 +2,13 @@
  * The Charactermancer: build a Blackbird step by step (pp.41–42), save the draft to chat, let the Fateweaver review it,
  * and make it flesh in the Actors tab. Nothing is saved until Save is pressed; the chat card is the draft's home.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.2";
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.2";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.3";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.3";
 import {
   STEPS, STATUS, STARTING_RP, ATTRIBUTE_FORMULA, TIER, LINEAGE_LABEL, blankDraft, normalizeDraft, loadCatalog,
   baseAncestry, lineageOf, lineagesFor, innateGifts, choiceGifts, modifierMode, derive, validate, itemCost,
   prerequisiteSkill, rankCost, buildActorData, freeTalentTechnique
-} from "./charactermancer-rules.mjs?v=0.6.2";
+} from "./charactermancer-rules.mjs?v=0.6.3";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -445,7 +445,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onClearRolls() {
     if (!this.isGM || !this.draft.rolls) return;
-    const ok = await DialogV2.confirm({ window: { title: "Clear the rolls?" }, content: "<p>Let the player roll the seven Primary Attributes again?</p>" });
+    const ok = await DialogV2.confirm({ window: { resizable: true, title: "Clear the rolls?" }, content: "<p>Let the player roll the seven Primary Attributes again?</p>" });
     if (!ok) return;
     this.draft.rolls = null;
     return this.#touch();
@@ -562,7 +562,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
   async #save(status = this.status, note = "") {
     let message = this.message;
     if (message && (cardData(message)?.revision ?? 0) !== this.revision && !this.isGM) {
-      const ok = await DialogV2.confirm({ window: { title: "Saved elsewhere" }, content: "<p>This draft was saved by someone else since you opened it. Overwrite their version?</p>" });
+      const ok = await DialogV2.confirm({ window: { resizable: true, title: "Saved elsewhere" }, content: "<p>This draft was saved by someone else since you opened it. Overwrite their version?</p>" });
       if (!ok) return null;
     }
     const prev = this.status;
@@ -617,7 +617,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.canEdit) return;
     const v = validate(this.#catalog, this.draft);
     if (v.errors.length) {
-      const ok = await DialogV2.confirm({ window: { title: "Submit with problems?" }, content: `<p>${v.errors.length} problem${v.errors.length === 1 ? "" : "s"} remain (see Review). Submit to the Fateweaver anyway?</p>` });
+      const ok = await DialogV2.confirm({ window: { resizable: true, title: "Submit with problems?" }, content: `<p>${v.errors.length} problem${v.errors.length === 1 ? "" : "s"} remain (see Review). Submit to the Fateweaver anyway?</p>` });
       if (!ok) return;
     }
     await this.#save("review", "Submitted for review");
@@ -632,7 +632,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onRequestChanges() {
     if (!this.isGM) return;
     const note = await DialogV2.prompt({
-      window: { title: "Request changes" },
+      window: { resizable: true, title: "Request changes" },
       content: `<div class="bb-dialog"><p>What should the player change? (Shown on the card and in First Threading.)</p><textarea name="note" rows="5" style="width:100%">${esc(this.draft.threading.notes)}</textarea></div>`,
       ok: { label: "Send back", callback: (e, b) => b.form.elements.note.value }, rejectClose: false
     });
@@ -645,7 +645,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.isGM) return;
     const v = validate(this.#catalog, this.draft);
     if (v.errors.length) {
-      const ok = await DialogV2.confirm({ window: { title: "Approve with problems?" }, content: `<p>${v.errors.length} problem${v.errors.length === 1 ? "" : "s"} remain. Approve anyway?</p>` });
+      const ok = await DialogV2.confirm({ window: { resizable: true, title: "Approve with problems?" }, content: `<p>${v.errors.length} problem${v.errors.length === 1 ? "" : "s"} remain. Approve anyway?</p>` });
       if (!ok) return;
     }
     await this.#save("approved", "Approved");
@@ -655,7 +655,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onExport() {
     if (!this.isGM) return ui.notifications.warn("Only the Fateweaver may bring a Blackbird into the Actors tab.");
     if (this.status !== "approved") {
-      const ok = await DialogV2.confirm({ window: { title: "Not yet approved" }, content: "<p>This Blackbird has not been approved. Create the Actor anyway?</p>" });
+      const ok = await DialogV2.confirm({ window: { resizable: true, title: "Not yet approved" }, content: "<p>This Blackbird has not been approved. Create the Actor anyway?</p>" });
       if (!ok) return;
     }
     const { data, outsiders } = await buildActorData(this.#catalog, this.draft, this.owner);
@@ -682,7 +682,7 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
   async close(options = {}) {
     if (this.dirty && !options.force) {
       const choice = await DialogV2.wait({
-        window: { title: "Unsaved changes" }, content: `<p>${esc(this.draft.name || "This Blackbird")} has unsaved changes.</p>`,
+        window: { resizable: true, title: "Unsaved changes" }, content: `<p>${esc(this.draft.name || "This Blackbird")} has unsaved changes.</p>`,
         buttons: [
           { action: "save", label: "Save to chat", icon: "fa-solid fa-floppy-disk", default: true },
           { action: "discard", label: "Discard", icon: "fa-solid fa-trash" },
@@ -719,7 +719,7 @@ export async function openLauncher() {
       <span class="bb-cm-status ${data.status}"><i class="${st.icon}"></i> ${st.label}</span></li>`;
   }).join("");
   await DialogV2.wait({
-    window: { title: "Charactermancer", icon: "ra ra-quill-ink" }, classes: ["blackbirds", "bb-cm-launcher"], position: { width: 520 },
+    window: { resizable: true, title: "Charactermancer", icon: "ra ra-quill-ink" }, classes: ["blackbirds", "bb-cm-launcher"], position: { width: 520 },
     content: `<p>Begin a new Blackbird, or open a saved draft:</p><ol class="bb-cm-launch-list">${rows}</ol>`,
     buttons: [{ action: "new", label: "Begin a new Blackbird", icon: "ra ra-quill-ink", default: true, callback: () => Charactermancer.open() }],
     render: (event, dialog) => {

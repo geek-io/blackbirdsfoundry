@@ -103,7 +103,7 @@
     <ul class="bb-list">
       {{#each injuries}}
       <li class="bb-item" data-item-id="{{id}}">
-        <img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a>
+        <img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a>
         <span class="bb-tag severity-{{system.severity}}">{{system.severity}}</span>
         <label class="bb-inline"><input type="checkbox" data-item-field="system.recuperating" {{checked system.recuperating}}> Recuperating</label>
         <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
@@ -120,7 +120,7 @@
       <li class="bb-item bb-ability-card {{#if system.slotted}}slotted{{/if}}" data-item-id="{{id}}">
         <div class="bb-card-head">
           <a class="bb-slot" data-action="toggleSlot" data-tooltip="{{#if system.slotted}}Unslot{{else}}Slot{{/if}}"><i class="ra {{#if system.slotted}}ra-quill-ink{{else}}ra-feather-wing{{/if}}"></i></a>
-          <a class="bb-item-name" data-action="itemChat">{{name}}</a>
+          <a class="bb-item-name" data-action="itemExpand">{{name}}</a>
           <span class="bb-tag">{{system.prerequisite}}</span>
           <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
         </div>
@@ -134,7 +134,7 @@
       <li class="bb-item bb-ability-card {{#if system.slotted}}slotted{{/if}} {{#if system.extinguished}}extinguished{{/if}}" data-item-id="{{id}}">
         <div class="bb-card-head">
           <a class="bb-slot" data-action="toggleSlot" data-tooltip="{{#if system.slotted}}Unslot{{else}}Slot{{/if}}"><i class="ra {{#if system.slotted}}ra-quill-ink{{else}}ra-feather-wing{{/if}}"></i></a>
-          <a class="bb-item-name" data-action="itemChat">{{name}}</a>
+          <a class="bb-item-name" data-action="itemExpand">{{name}}</a>
           <span class="bb-tag">{{system.prerequisite}}</span>
           <a class="bb-tag bb-ext" data-action="toggleExtinguish" data-tooltip="Mark as Extinguished / Rekindled">{{#if system.extinguished}}Extinguished{{else}}Kindled{{/if}}</a>
           <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
@@ -211,7 +211,7 @@
         {{#if alignmentItem}}
         <div class="bb-alignment-item bb-item" data-item-id="{{alignmentItem.id}}">
           <img src="{{alignmentItem.img}}" alt="">
-          <a class="bb-item-name" data-action="itemChat">{{alignmentItem.name}}</a>
+          <a class="bb-item-name" data-action="itemExpand">{{alignmentItem.name}}</a>
           <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
           {{#if alignmentItem.system.harmony}}<p class="bb-align-text harmony"><b>Harmony:</b> {{alignmentItem.system.harmony}}</p>{{/if}}
           {{#if alignmentItem.system.discord}}<p class="bb-align-text discord"><b>Discord:</b> {{alignmentItem.system.discord}}</p>{{/if}}
@@ -234,11 +234,11 @@
 
         <h3 class="bb-section">Boons <a class="bb-add" data-action="itemCreate" data-type="boon"><i class="ra ra-health"></i></a></h3>
         <ul class="bb-list">
-          {{#each boons}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
+          {{#each boons}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
         </ul>
         <h3 class="bb-section">Banes <a class="bb-add" data-action="itemCreate" data-type="bane"><i class="ra ra-health"></i></a></h3>
         <ul class="bb-list">
-          {{#each banes}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
+          {{#each banes}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{else}}<li class="bb-empty">—</li>{{/each}}
         </ul>
 
         <h3 class="bb-section">Particulars</h3>

@@ -1,13 +1,13 @@
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.2";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.3";
 import {
   SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, DAMAGE_TRACK, PERIL_TRACK, perilTrack, ANCESTRIES, SIZES,
   OUTSIDER_STATIONS, AGREEMENTS, OUTSIDER_KNOWLEDGE, DEGRADATION, DEGRADATION_EFFECTS, CONDITIONS, ACCOUTERMENT_KINDS
-} from "../config.mjs?v=0.6.2";
-import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.2";
-import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.2";
-import { spendFortune } from "../fortune.mjs?v=0.6.2";
-import { offerStartingKit } from "../kits.mjs?v=0.6.2";
-import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.2";
+} from "../config.mjs?v=0.6.3";
+import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.3";
+import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.3";
+import { spendFortune } from "../fortune.mjs?v=0.6.3";
+import { offerStartingKit } from "../kits.mjs?v=0.6.3";
+import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.3";
 
 /** A Sigil (Sigils for Blackbirds): a Talent that holds its slot for good. */
 export const isSigil = item => item?.type === "talent" && (item.flags?.blackbirdsfoundry?.sigil || /^Sigil of /i.test(item.name));
@@ -103,7 +103,7 @@ export async function applyAncestry(actor, item) {
   }
   if (pick.length) {
     const chosen = pick.some(([, list]) => list.length) ? await foundry.applications.api.DialogV2.wait({
-      window: { title: `${label} — choose`, icon: "ra ra-feather-wing" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 460 },
+      window: { resizable: true, title: `${label} — choose`, icon: "ra ra-feather-wing" }, classes: ["blackbirds", "bb-roll-dialog"], position: { width: 460 },
       content: `<div class="bb-dialog"><p>${esc(actor.name)} receives the innate Boons and Banes of the ${esc(label)}. Choose the rest:</p>
         ${pick.map(([type, list]) => `<div class="form-group"><label>${type === "boon" ? "Boon" : "Bane"}</label><select name="${type}"><option value="">— choose later —</option>${list.map(d => `<option value="${d.uuid}">${esc(d.name)}</option>`).join("")}</select></div>`).join("")}</div>`,
       buttons: [{ action: "ok", label: "Take them", default: true, callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object }],
@@ -147,6 +147,7 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
       itemDelete: BlackbirdsBaseActorSheet.#onItemDelete,
       itemCreate: BlackbirdsBaseActorSheet.#onItemCreate,
       itemChat: BlackbirdsBaseActorSheet.#onItemChat,
+      itemExpand: BlackbirdsBaseActorSheet.#onItemExpand,
       toggleEquip: BlackbirdsBaseActorSheet.#onToggleEquip,
       toggleSlot: BlackbirdsBaseActorSheet.#onToggleSlot,
       toggleExtinguish: BlackbirdsBaseActorSheet.#onToggleExtinguish,
@@ -192,6 +193,7 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     context.editable = this.isEditable;
     context.owner = actor.isOwner;
     context.isGM = game.user.isGM;
+    context.isBlackbird = actor.type === "blackbird";
     context.activeTab = this._activeTab;
     const tier = sys.tier ?? 1;
     context.attributes = Object.entries(ATTRIBUTES).map(([key, cfg]) => ({
@@ -239,7 +241,7 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     context.injuries = byType.injury ?? [];
     context.vitiations = byType.vitiation ?? [];
     context.spells = byType.spell ?? [];
-    context.outsiders = (byType.outsider ?? []).map(o => ({ item: o, id: o.id, name: o.name, img: o.img, system: o.system, station: OUTSIDER_STATIONS[o.system.station], agreement: AGREEMENTS[o.system.agreement], knowledge: OUTSIDER_KNOWLEDGE[o.system.knowledge]?.label ?? "", knowledgeHint: OUTSIDER_KNOWLEDGE[o.system.knowledge]?.hint ?? "", penalty: Math.floor(o.system.tithe / 10) * 10 }));
+    context.outsiders = (byType.outsider ?? []).map(o => ({ item: o, id: o.id, name: o.name, img: o.img, system: o.system, station: OUTSIDER_STATIONS[o.system.station], agreement: AGREEMENTS[o.system.agreement], knowledge: OUTSIDER_KNOWLEDGE[o.system.knowledge]?.label ?? "", knowledgeHint: OUTSIDER_KNOWLEDGE[o.system.knowledge]?.hint ?? "" }));
     const usage = slotUsage(actor);
     context.slottedTalents = usage.talents;
     context.slottedTechniques = usage.techniques;
@@ -265,6 +267,12 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     await super._onRender(context, options);
     this.#applyTab();
     this.#applyBlood();
+    // Unfold again the items that were open before this render.
+    for (const id of this._expandedItems) {
+      const rows = this.element.querySelectorAll(`.bb-item[data-item-id="${id}"]`);
+      if (!rows.length) this._expandedItems.delete(id);
+      for (const row of rows) await this.#unfold(row);
+    }
     // Item rows are draggable for moving to other sheets and sorting.
     this.element.querySelectorAll("[data-item-id].bb-item").forEach(li => {
       li.setAttribute("draggable", "true");
@@ -460,7 +468,7 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
   static async #onItemDelete(event, target) {
     const item = BlackbirdsBaseActorSheet.#itemFrom.call(this, target);
     if (!item) return;
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: `Remove ${item.name}?` }, content: `<p>Remove <strong>${esc(item.name)}</strong> from ${esc(this.document.name)}?</p>` });
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { resizable: true, title: `Remove ${item.name}?` }, content: `<p>Remove <strong>${esc(item.name)}</strong> from ${esc(this.document.name)}?</p>` });
     if (ok) await item.delete();
   }
 
@@ -471,6 +479,53 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     if (target.dataset.skill) data.system = { skill: target.dataset.skill };
     const [item] = await this.document.createEmbeddedDocuments("Item", [data]);
     item?.sheet.render(true);
+  }
+
+  /** Item rows unfolded on this sheet, kept across re-renders. */
+  _expandedItems = new Set();
+
+  /** Clicking an item's name unfolds it in place: its text, with a link to send it to chat. */
+  static async #onItemExpand(event, target) {
+    const row = target.closest("[data-item-id]");
+    const id = row?.dataset.itemId;
+    if (!id) return;
+    if (this._expandedItems.has(id)) { this._expandedItems.delete(id); this.#summaryOf(row)?.remove(); row.classList.remove("expanded"); }
+    else { this._expandedItems.add(id); await this.#unfold(row); }
+  }
+
+  #summaryOf(row) {
+    return row.tagName === "TR"
+      ? (row.nextElementSibling?.classList.contains("bb-item-summary-row") ? row.nextElementSibling : null)
+      : row.querySelector(":scope > .bb-item-summary");
+  }
+
+  async #unfold(row) {
+    const item = this.document.items.get(row.dataset.itemId);
+    if (!item || this.#summaryOf(row)) return;
+    const sys = item.system;
+    const desc = await TextEditor().enrichHTML(sys.description ?? "", { relativeTo: item });
+    const bits = [];
+    if (sys.prerequisite) bits.push(`<p class="bb-sub">Prerequisite: ${esc(sys.prerequisite)}</p>`);
+    if (sys.effect) bits.push(`<p>${esc(sys.effect)}</p>`);
+    if (item.type === "technique") for (const a of sys.abilities ?? []) bits.push(`<p><strong>✠ ${esc(a.name)}</strong>${a.cost || a.type ? ` (${esc([a.cost, a.type].filter(Boolean).join(", "))})` : ""}: ${esc(a.text)}</p>`);
+    if (sys.distance || sys.duration) bits.push(`<p class="bb-sub">${[sys.distance && `Distance: ${esc(sys.distance)}`, sys.duration && `Duration: ${esc(sys.duration)}`].filter(Boolean).join(" · ")}</p>`);
+    if (item.type === "vitiation") for (const k of ["imp", "villein", "lord"]) if (sys.levels?.[k]) bits.push(`<p><strong>${OUTSIDER_STATIONS[k]}:</strong> ${esc(sys.levels[k])}</p>`);
+    const body = bits.join("") + desc;
+    const html = `${body.trim() ? body : `<p class="bb-empty">Nothing is written of it.</p>`}<p class="bb-summary-links"><a data-action="itemChat"><i class="ra ra-speech-bubble"></i> Send to chat</a> <a data-action="itemEdit"><i class="ra ra-quill-ink"></i> Open</a></p>`;
+    let el;
+    if (row.tagName === "TR") {
+      el = document.createElement("tr");
+      el.className = "bb-item-summary-row";
+      el.dataset.itemId = item.id;
+      el.innerHTML = `<td colspan="${row.children.length}"><div class="bb-item-summary">${html}</div></td>`;
+      row.after(el);
+    } else {
+      el = document.createElement("div");
+      el.className = "bb-item-summary";
+      el.innerHTML = html;
+      row.append(el);
+    }
+    row.classList.add("expanded");
   }
 
   static async #onItemChat(event, target) {
@@ -612,16 +667,25 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
   static async #onExposeFlames() { await promptFlames(this.document); }
   static async #onDouse() { await douse(this.document); }
   static async #onGeasAdjust(event, target) {
-    await this.document.adjustGeasTithe(Number(target.dataset.delta), "adjusted by hand");
+    await this.document.adjustTithe(Number(target.dataset.delta), "adjusted by hand");
   }
   static async #onGeasSunset() {
-    await this.document.adjustGeasTithe(1, "the sun sets");
+    // Each sunset: +1 for the Profane Geas, and +1/+2/+3 for every Pacted Imp/Villein/Lord (p.69, p.255).
+    const actor = this.document;
+    const pact = { imp: 1, villein: 2, lord: 3 };
+    const pacted = actor.items.filter(i => i.type === "outsider" && i.system.agreement === "pact");
+    const parts = [];
+    let total = 0;
+    if (actor.system.isNephilim) { total += 1; parts.push("Profane Geas +1"); }
+    for (const o of pacted) { const n = pact[o.system.station] ?? 1; total += n; parts.push(`${o.name} +${n}`); }
+    if (!total) return ui.notifications.info("Nothing is owed at sunset: no Profane Geas and no Pacted Outsider.");
+    await actor.adjustTithe(total, `the sun sets: ${parts.join(", ")}`);
   }
   /** A reckoning: met, it reduces Tithe by its amount; failed, Tithe rises by half that amount, rounded up (p.69). */
   static async #onGeasReckoning() {
     const actor = this.document;
     const result = await foundry.applications.api.DialogV2.wait({
-      window: { title: `Reckoning — ${actor.name}`, icon: "ra ra-scroll-unfurled" },
+      window: { resizable: true, title: `Reckoning — ${actor.name}`, icon: "ra ra-scroll-unfurled" },
       classes: ["blackbirds", "bb-roll-dialog"], position: { width: 420 },
       content: `<div class="bb-dialog">
         <p class="hint">The patron's demand, however cryptic, is the Fateweaver's to set. Its name stays hidden.</p>
@@ -637,8 +701,8 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     if (!result) return;
     const amount = Math.max(1, Number(result.amount) || 1);
     const demand = String(result.demand ?? "").trim();
-    if (result.met) await actor.adjustGeasTithe(-amount, `reckoning met${demand ? `: ${demand}` : ""}`);
-    else await actor.adjustGeasTithe(Math.ceil(amount / 2), `reckoning failed${demand ? `: ${demand}` : ""}`);
+    if (result.met) await actor.adjustTithe(-amount, `reckoning met${demand ? `: ${demand}` : ""}`);
+    else await actor.adjustTithe(Math.ceil(amount / 2), `reckoning failed${demand ? `: ${demand}` : ""}`);
   }
   static async #onSetDegradation(event, target) {
     const item = BlackbirdsBaseActorSheet.#itemFrom.call(this, target);
@@ -667,7 +731,7 @@ export class BlackbirdSheet extends BlackbirdsBaseActorSheet {
     context.harmonyPips = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ n, filled: sys.alignment.harmony >= n, revelation: [3, 5, 7, 10].includes(n) }));
     context.discordPips = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ n, filled: sys.alignment.discord >= n, revelation: [3, 5, 7, 10].includes(n) }));
     context.patronage = (sys.patronage ?? []).map((p, i) => ({ ...p, index: i }));
-    context.geasPips = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, filled: sys.geas.tithe > i, mark: (i + 1) % 10 === 0 }));
+    context.geasPips = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, filled: sys.tithe > i, mark: (i + 1) % 10 === 0 }));
     context.fateState = sys.fate.sealed ? "sealed" : !sys.fate.has ? "none" : sys.fate.spent ? "spent" : "ready";
     return context;
   }

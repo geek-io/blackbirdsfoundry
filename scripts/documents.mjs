@@ -1,4 +1,4 @@
-import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK, perilTrack } from "./config.mjs?v=0.6.2";
+import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK, perilTrack } from "./config.mjs?v=0.6.3";
 
 export class BlackbirdsActor extends Actor {
   /** @override */
@@ -93,23 +93,30 @@ export class BlackbirdsActor extends Actor {
   }
 
   /**
-   * Profane Geas (nephilim, p.69): change the Tithe owed to the ancestral patron.
-   * Reaching 30 Tithe Slays the nephilim outright; Fate cannot prevent it.
+   * Change the Blackbird's Tithe: one score for every Outsider, and for the nephilim's Profane Geas (p.69, p.254).
+   * A nephilim who reaches 30 Tithe is Slain! outright; Fate cannot prevent it.
+   * @param {object} [options]  silent: post no card (the caller reports the change itself).
    */
-  async adjustGeasTithe(delta, reason = "") {
-    if (this.type !== "blackbird" || !this.system.isNephilim || !delta) return;
-    const before = this.system.geas.tithe;
-    const after = Math.clamp(before + delta, 0, 30);
+  async adjustTithe(delta, reason = "", { silent = false } = {}) {
+    if (this.type !== "blackbird" || !delta) return;
+    const neph = this.system.isNephilim;
+    const before = this.system.tithe;
+    const after = Math.clamp(before + delta, 0, neph ? 30 : 999);
     if (after === before) return;
-    await this.update({ "system.geas.tithe": after });
-    const lines = [`<p><strong>Profane Geas</strong> · Tithe ${before} → <strong>${after}</strong>${reason ? ` <em>(${foundry.utils.escapeHTML(reason)})</em>` : ""}</p>`];
-    if (before < 10 && after >= 10) lines.push("<p>The patron's due weighs on them: <strong>−10 to all Skill tests</strong>.</p>");
-    if (before >= 10 && after < 10) lines.push("<p>The weight lifts. No more −10 to Skill tests.</p>");
-    if (after >= 30) {
+    await this.update({ "system.tithe": after });
+    const lines = [`<p><strong>${neph ? "Profane Geas · " : ""}Tithe</strong> ${before} → <strong>${after}</strong>${reason ? ` <em>(${foundry.utils.escapeHTML(reason)})</em>` : ""}</p>`];
+    const tens = n => Math.floor(n / 10);
+    if (tens(after) !== tens(before)) lines.push(tens(after)
+      ? `<p>Theurgy: <strong>−${tens(after) * 10}</strong> to the roll and +${tens(after)} Odic ${tens(after) > 1 ? "dice" : "die"}.</p>`
+      : "<p>Theurgy is no longer weighed down by Tithe.</p>");
+    if (neph && before < 10 && after >= 10) lines.push("<p>The patron's due weighs on them: <strong>−10 to all Skill tests</strong>.</p>");
+    if (neph && before >= 10 && after < 10) lines.push("<p>The weight lifts. No more −10 to Skill tests.</p>");
+    if (neph && after >= 30) {
       await this.update({ "system.damage.value": 6 });
       await this.toggleStatusEffect("dead", { active: true, overlay: true });
       lines.push("<p class=\"bb-slain\"><strong>Slain!</strong> The patron collects. Fate may not be spent to prevent this death.</p>");
     }
+    if (silent && !(neph && after >= 30)) return;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), content: `<div class="blackbirds bb-chat bb-geas-card">${lines.join("")}</div>` });
   }
 

@@ -1,30 +1,44 @@
+{{#if isBlackbird}}
+<div class="bb-track bb-geas bb-tithe {{#if system.tithePenalty}}burdened{{/if}}">
+  <div class="bb-track-head">
+    <span><i class="ra ra-death-skull"></i> Tithe</span>
+    <small>One score, owed to the Outsiders as a whole{{#if system.isNephilim}} and to the Profane Geas{{/if}} · every 10: −10 to theurgy, +1 Odic die</small>
+  </div>
+  <div class="bb-geas-row">
+    <a class="bb-ap-btn" data-action="geasAdjust" data-delta="-1" data-tooltip="Reduce Tithe by 1">−</a>
+    <strong class="bb-geas-value">{{system.tithe}}</strong>{{#if system.isNephilim}}<span class="bb-geas-max">/30</span>{{/if}}
+    <a class="bb-ap-btn" data-action="geasAdjust" data-delta="1" data-tooltip="Increase Tithe by 1">+</a>
+    <span class="bb-tithe-penalty">{{#if system.tithePenalty}}−{{system.tithePenalty}} to Odweft and Wortcunning rolls that count Tithe{{else}}No penalty yet{{/if}}</span>
+    <a class="bb-link" data-action="geasSunset" data-tooltip="The sun sets: +1/+2/+3 for each Pacted Imp/Villein/Lord{{#if system.isNephilim}}, +1 for the Profane Geas{{/if}}"><i class="ra ra-moon-sun"></i> Sunset</a>
+    <a class="bb-link" data-action="geasReckoning" data-tooltip="Resolve a reckoning: met, it lowers Tithe"><i class="ra ra-scroll-unfurled"></i> Reckoning</a>
+  </div>
+</div>
+{{/if}}
 <h3 class="bb-section">Outsiders <small>Odweft {{system.skills.odweft.base}}%</small> <a class="bb-add" data-action="itemCreate" data-type="outsider"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="outsider" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
 <table class="bb-table">
-  <thead><tr><th>Outsider</th><th>Station</th><th>Agreement</th><th>Known</th><th>Tithe</th><th>Penalty</th><th></th></tr></thead>
+  <thead><tr><th>Outsider</th><th>Station</th><th>Agreement</th><th>Known</th><th></th></tr></thead>
   <tbody>
   {{#each outsiders}}
     <tr class="bb-item" data-item-id="{{id}}">
-      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemChat">{{name}}</a></td>
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemExpand">{{name}}</a></td>
       <td>{{station}}</td><td>{{agreement}}</td><td data-tooltip="{{knowledgeHint}}">{{knowledge}}</td>
-      <td><input type="number" data-item-field="system.tithe" value="{{system.tithe}}" min="0"></td>
-      <td>{{#if penalty}}−{{penalty}} Odweft{{else}}—{{/if}}</td>
       <td class="bb-controls"><a data-action="pythonicLiturgy" data-tooltip="Perform the Pythonic Liturgy"><i class="ra ra-circle-of-circles"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></td>
     </tr>
-  {{else}}<tr><td colspan="7" class="bb-empty">No Agreements with the things beyond. Perhaps that is for the best.</td></tr>{{/each}}
+  {{else}}<tr><td colspan="5" class="bb-empty">No Agreements with the things beyond. Perhaps that is for the best.</td></tr>{{/each}}
   </tbody>
 </table>
-<p class="bb-legend">The circle performs the Pythonic Liturgy (p.258). Tithe: −10 to Odweft and +1 Odic die for every 10 owed. Rapport 2/4/6, Communion 1/2/3, Pact 0 Tithe per Imp/Villein/Lord Vitiation.</p>
+<p class="bb-legend">The circle performs the Pythonic Liturgy (p.258). Tithe is one score for all Outsiders: −10 to Odweft and +1 Odic die for every 10 owed. Rapport 2/4/6, Communion 1/2/3, Pact 0 Tithe per Imp/Villein/Lord Vitiation.</p>
 
 <h3 class="bb-section">Vitiations <a class="bb-add" data-action="itemCreate" data-type="vitiation"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="vitiation" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
 <ul class="bb-list">
   {{#each vitiations}}
-  <li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="castVitiation" data-tooltip="Enact">{{name}}</a><span class="bb-tag">{{system.category}}</span><span class="bb-controls"><a data-action="itemChat"><i class="ra ra-speech-bubble"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>
+  <li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a><span class="bb-tag">{{system.category}}</span><span class="bb-controls"><a data-action="castVitiation" data-tooltip="Enact"><i class="ra ra-perspective-dice-random"></i></a><a data-action="itemChat"><i class="ra ra-speech-bubble"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>
   {{else}}<li class="bb-empty">—</li>{{/each}}
 </ul>
 
 <h3 class="bb-section">Wortcunning Spells <small>Wortcunning {{system.skills.wortcunning.base}}%</small> <a class="bb-add" data-action="itemCreate" data-type="spell"><i class="ra ra-health"></i></a> <a class="bb-add bb-sort" data-action="autoSort" data-types="spell" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
 <ul class="bb-list">
   {{#each spells}}
-  <li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="castSpell" data-tooltip="Cast (1 AP)">{{name}}</a><span class="bb-tag">{{system.difficulty}}</span><span class="bb-controls"><a data-action="itemChat"><i class="ra ra-speech-bubble"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>
+  <li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a><span class="bb-tag">{{system.difficulty}}</span><span class="bb-controls"><a data-action="castSpell" data-tooltip="Cast (1 AP)"><i class="ra ra-perspective-dice-random"></i></a><a data-action="itemChat"><i class="ra ra-speech-bubble"></i></a><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>
   {{else}}<li class="bb-empty">—</li>{{/each}}
 </ul>

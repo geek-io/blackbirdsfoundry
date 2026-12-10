@@ -1,4 +1,4 @@
-import { SYSTEM_ID, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.2";
+import { SYSTEM_ID, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.3";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -237,7 +237,7 @@ export class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2)
     const rows = this.#filtered();
     if (!rows.length) return;
     const ok = await DialogV2.confirm({
-      window: { title: "Import into the World" }, classes: ["blackbirds"],
+      window: { resizable: true, title: "Import into the World" }, classes: ["blackbirds"],
       content: `<p>Import <strong>${rows.length}</strong> ${rows.length === 1 ? "entry" : "entries"} into the world, keeping the compendium folders under “${ROOT_FOLDER}”?</p><p class="hint">Entries already imported from the same compendium entry are skipped.</p>`
     });
     if (!ok) return;

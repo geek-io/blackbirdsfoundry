@@ -5,7 +5,7 @@
   {{#each armor}}
     <tr class="bb-item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
       <td><a data-action="toggleEquip" data-tooltip="{{#if system.equipped}}Worn{{else}}Carried{{/if}}"><i class="ra {{#if system.equipped}}ra-vest{{else}}ra-ammo-bag{{/if}}"></i></a></td>
-      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemChat">{{name}}</a> <small>{{kind}}</small></td>
+      <td class="bb-wname"><img src="{{img}}" alt=""><a data-action="itemExpand">{{name}}</a> <small>{{kind}}</small></td>
       <td>+{{system.damageThreshold}}</td>
       <td class="bb-qualities">{{bbQualities system.qualities}}</td>
       <td><a data-action="setDegradation" data-tooltip="{{wheelTip}}<br><em>Click to worsen; cycles back to Pristine.</em>">{{degradation}}</a></td>

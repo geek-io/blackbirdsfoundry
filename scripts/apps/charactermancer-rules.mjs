@@ -2,7 +2,7 @@
  * Charactermancer rules: the Character Creation Process (Blackbirds pp.41–42, 90–92), kept free of any UI.
  * A draft is a plain object; everything here reads it and the compendium catalog and never changes either.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.2";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.3";
 
 export const DRAFT_VERSION = 1;
 export const STARTING_RP = 9;

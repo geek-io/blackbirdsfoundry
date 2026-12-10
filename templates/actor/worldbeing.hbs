@@ -89,7 +89,7 @@
     <ul class="bb-list bb-cards">
       {{#each traits}}
       <li class="bb-item bb-trait" data-item-id="{{id}}">
-        <div class="bb-card-head"><a class="bb-item-name" data-action="itemChat">{{name}}</a>
+        <div class="bb-card-head"><a class="bb-item-name" data-action="itemExpand">{{name}}</a>
           {{#if system.misfortune}}<span class="bb-tag misfortune">{{system.misfortune}} Misfortune</span>{{/if}}
           {{#if system.ap}}<span class="bb-tag">{{system.ap}}</span>{{/if}}
           <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></div>
@@ -100,7 +100,7 @@
     {{#if techniques.length}}
     <h3 class="bb-section">Techniques <a class="bb-add bb-sort" data-action="autoSort" data-types="technique" data-tooltip="Sort A→Z · click again for Z→A · or drag rows to order by hand"><i class="fa-solid fa-arrow-down-a-z"></i></a></h3>
     <ul class="bb-list">
-      {{#each techniques}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemChat">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{/each}}
+      {{#each techniques}}<li class="bb-item" data-item-id="{{id}}"><img src="{{img}}" alt=""><a class="bb-item-name" data-action="itemExpand">{{name}}</a><span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span></li>{{/each}}
     </ul>
     {{/if}}
 

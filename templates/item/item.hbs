@@ -106,7 +106,6 @@
       {{#if is.outsider}}
         <label>Station <select name="system.station">{{selectOptions options.station selected=system.station}}</select></label>
         <label>Agreement <select name="system.agreement">{{selectOptions options.agreement selected=system.agreement}}</select></label>
-        <label>Tithe <input type="number" name="system.tithe" value="{{system.tithe}}" min="0"></label>
         <label data-tooltip="Gathering Outsiders: how well the theurge knows this Outsider. Sets the Pythonic Liturgy modifier.">Knowledge <select name="system.knowledge">{{selectOptions options.knowledge selected=system.knowledge}}</select></label>
         <label>Domains <input type="text" name="system.domains" value="{{system.domains}}"></label>
         <label class="span2" data-tooltip="Comma-separated. Dropping this Outsider on a sheet brings every Vitiation of these Remnants, plus the Common ones.">Remnants <input type="text" name="system.remnants" value="{{system.remnants}}" placeholder="e.g. Deceit, Esotaria"></label>

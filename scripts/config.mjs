@@ -4,7 +4,7 @@
  */
 
 export const SYSTEM_ID = "blackbirdsfoundry";
-export const SYSTEM_VERSION = "0.6.2";
+export const SYSTEM_VERSION = "0.6.3";
 
 /** The seven Primary Attributes (p.73–74). */
 export const ATTRIBUTES = {

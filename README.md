@@ -11,6 +11,16 @@ A Foundry VTT v14 game system for *Blackbirds*, the grim & perilous dark fantasy
 All my work is always free, but a little bit of help is always appreciated!  
 <a href="https://patreon.com/geekioshow"><img src="assets/Patreon-Logo.png" alt="All my work is always free, but a little bit of help is always appreciated" width="240"></a>
 
+# v 0.6.3
+
+- **Tithe is one score.** A Blackbird has a single Tithe, owed to the Outsiders as a whole, as the book has it. It is no longer kept per Outsider, and a nephilim's Profane Geas counts in the same score. The Theurgy tab shows it with −/+, Sunset and Reckoning. Existing worlds are added up once, on the Fateweaver's next login.
+  - Sunset adds +1/+2/+3 for each Pacted Imp, Villein or Lord, and +1 for the Profane Geas.
+  - Wortcunning Spells now take −10 for every 10 Tithe, as Vitiations already did.
+- **The Fortune pool no longer covers the player list.** It sits on top of the list and moves with it.
+- **New Weaving counts who is at the table.** The suggested pool counts the players logged in, plus the Fateweaver. An aes is told from the player's assigned character.
+- **Every window can be resized,** the roll and choice dialogs included.
+- **Clicking an item's name unfolds it** on the sheet, showing its text with links to send it to chat or open it. Weapons attack from their chance; Spells and Vitiations are cast from the dice icon on their row.
+
 # v 0.6.2
 
 - The README banner fits on GitHub: the tagline is no longer cut off, and the banner is shown at a smaller size.
