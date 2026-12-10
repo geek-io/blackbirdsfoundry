@@ -1,7 +1,7 @@
 import {
   SYSTEM_ID, ATTRIBUTES, PATHS, DIFFICULTIES, DAMAGE_ATTRIBUTES, DEGRADATION, OUTSIDER_STATIONS, AGREEMENTS,
   INJURY_SEVERITY, TECHNIQUE_KINDS, ANCESTRIES, TIERS, OUTSIDER_KNOWLEDGE
-} from "../config.mjs?v=0.6.3";
+} from "../config.mjs?v=0.6.4";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const TextEditor = () => foundry.applications.ux.TextEditor.implementation;
@@ -49,7 +49,22 @@ export class BlackbirdsItemSheet extends HandlebarsApplicationMixin(foundry.appl
       ancestry: { "": "—", ...ANCESTRIES }
     };
     context.attributeMods = Object.entries(ATTRIBUTES).map(([k, a]) => ({ key: k, label: a.label, value: item.system.modifiers?.[k] ?? 0 }));
-    context.abilities = (item.system.abilities ?? []).map((a, i) => ({ ...a, index: i }));
+    const enrich = s => TextEditor().enrichHTML(s ?? "", { relativeTo: item, secrets: item.isOwner });
+    context.abilities = await Promise.all((item.system.abilities ?? []).map(async (a, i) => ({ ...a, index: i, enrichedText: await enrich(a.text) })));
+    // Every free-text box is a rich-text editor, Flavor first, as the book prints it.
+    const sys = item.system;
+    const rich = [{ label: "Flavor", name: "system.flavor", value: sys.flavor, size: "small", cls: "bb-flavor" }];
+    if (item.type === "trapping") rich.push({ label: "Effect", name: "system.effect", value: sys.effect, size: "small" });
+    if (item.type === "alignment") rich.push(
+      { label: "Quintessential examples", name: "system.examples", value: sys.examples, size: "small" },
+      { label: "Harmony", name: "system.harmony", value: sys.harmony, size: "small" },
+      { label: "Discord", name: "system.discord", value: sys.discord, size: "small" },
+      { label: "Challenges", name: "system.challenges", value: sys.challenges, size: "small" });
+    if (item.type === "vitiation") for (const k of ["imp", "villein", "lord"])
+      rich.push({ label: OUTSIDER_STATIONS[k], name: `system.levels.${k}`, value: sys.levels?.[k], size: "small" });
+    if (item.type === "outsider" && game.user.isGM)
+      rich.push({ label: "Reckoning", hint: "Only the Fateweaver sees this", name: "system.reckoning", value: sys.reckoning, size: "small", cls: "bb-gm-only" });
+    context.richFields = await Promise.all(rich.map(async f => ({ ...f, value: f.value ?? "", enriched: await enrich(f.value) })));
     if (item.type === "ancestry") {
       const grants = (item.system.grants ?? []).map((g, i) => ({ ...g, index: i, typeLabel: g.type === "bane" ? "Bane" : "Boon" }));
       context.grantGroups = [

@@ -1,6 +1,6 @@
-import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.3";
-import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE } from "./config.mjs?v=0.6.3";
-import { spendFortune } from "./fortune.mjs?v=0.6.3";
+import { rule15, edgeOf, getTokens, addToken, spendToken, injuryDieOf, grantInjury15 } from "./rules15.mjs?v=0.6.4";
+import { SYSTEM_ID, SKILLS, ATTRIBUTES, DIFFICULTIES, DAMAGE_TRACK, PERIL_TRACK, perilTrack, perilMax, TITHE_TABLE, VITIATION_AP, OUTSIDER_STATIONS, OUTSIDER_KNOWLEDGE, richHTML } from "./config.mjs?v=0.6.4";
+import { spendFortune } from "./fortune.mjs?v=0.6.4";
 const INJURY_DIE_FACES = { moderate: 4, serious: 6, grievous: 8 };
 
 const { DialogV2 } = foundry.applications.api;
@@ -815,7 +815,7 @@ export async function castVitiation(actor, vitiation) {
   const extra = ev => `<div class="bb-notes">
       <p><strong>${OUTSIDER_STATIONS[power]}</strong> Power Level${outsider ? ` via ${esc(outsider.name)}` : ""}. Tithe +${newTithe - oldTithe} (now ${newTithe}).</p>
       ${vitiation.system.distance ? `<p>Distance: ${esc(vitiation.system.distance)} · Duration: ${esc(vitiation.system.duration)}</p>` : ""}
-      ${levelText ? `<p>${esc(levelText)}</p>` : ""}
+      ${levelText ? richHTML(levelText) : ""}
       <p class="bb-odic ${sixes ? "manifest" : ""}">Odic dice (${odicCount}): ${odicRoll ? odicRoll.dice[0].results.map(r => `<span class="${r.result === 6 ? "six" : ""}">${r.result}</span>`).join(" ") : "none"}${sixes ? ` — <strong>Odic Manifestation! (${sixes} × 6)</strong>` : ""}</p>
       ${!ev.success && ev.critical ? "<p>Critical Failure: this Vitiation cannot be used again until the sun sets and rises (p.260).</p>" : ""}
     </div>`;
@@ -1038,7 +1038,7 @@ async function onChatAction(event, message) {
     case "spendFate": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { spendFate } = await import("./fate.mjs?v=0.6.3");
+      const { spendFate } = await import("./fate.mjs?v=0.6.4");
       return spendFate(actor, "to avoid being Slain!");
     }
     case "hideOfTitans": {
@@ -1066,7 +1066,7 @@ async function onChatAction(event, message) {
     case "permanentScar": {
       const actor = await fromUuid(btn.dataset.actor);
       if (!actor?.isOwner) return;
-      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.3");
+      const { recordAffliction, takePermanentScar } = await import("./peril.mjs?v=0.6.4");
       return action === "permanentScar" ? takePermanentScar(actor) : recordAffliction(actor);
     }
   }

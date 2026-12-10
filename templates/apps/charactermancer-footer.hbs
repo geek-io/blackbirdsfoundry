@@ -16,7 +16,7 @@
     {{#if isGM}}
       {{#unless (eq status "exported")}}
       <button type="button" data-action="requestChanges"><i class="fa-solid fa-reply"></i> Request Changes</button>
-      {{#unless (eq status "approved")}}<button type="button" data-action="approve"><i class="fa-solid fa-check"></i> Approve</button>{{/unless}}
+      {{#if (eq status "review")}}<button type="button" data-action="approve"><i class="fa-solid fa-check"></i> Approve</button>{{/if}}
       <button type="button" data-action="exportActor" class="bb-cm-export"><i class="ra ra-player"></i> Export to Actors</button>
       {{/unless}}
     {{/if}}

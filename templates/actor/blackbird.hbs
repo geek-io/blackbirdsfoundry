@@ -213,8 +213,8 @@
           <img src="{{alignmentItem.img}}" alt="">
           <a class="bb-item-name" data-action="itemExpand">{{alignmentItem.name}}</a>
           <span class="bb-controls"><a data-action="itemEdit"><i class="ra ra-quill-ink"></i></a><a data-action="itemDelete"><i class="ra ra-cancel"></i></a></span>
-          {{#if alignmentItem.system.harmony}}<p class="bb-align-text harmony"><b>Harmony:</b> {{alignmentItem.system.harmony}}</p>{{/if}}
-          {{#if alignmentItem.system.discord}}<p class="bb-align-text discord"><b>Discord:</b> {{alignmentItem.system.discord}}</p>{{/if}}
+          {{#if alignmentItem.system.harmony}}<div class="bb-align-text harmony"><b>Harmony:</b> {{{bbRich alignmentItem.system.harmony}}}</div>{{/if}}
+          {{#if alignmentItem.system.discord}}<div class="bb-align-text discord"><b>Discord:</b> {{{bbRich alignmentItem.system.discord}}}</div>{{/if}}
         </div>
         {{else}}
         <input class="bb-wide" type="text" name="system.alignment.name" value="{{system.alignment.name}}" placeholder="e.g. Devotion &amp; Flexibility">

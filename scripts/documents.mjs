@@ -1,4 +1,4 @@
-import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK, perilTrack } from "./config.mjs?v=0.6.3";
+import { SYSTEM_ID, ITEM_ICONS, DAMAGE_TRACK, PERIL_TRACK, perilTrack } from "./config.mjs?v=0.6.4";
 
 export class BlackbirdsActor extends Actor {
   /** @override */

@@ -4,7 +4,7 @@
  */
 
 export const SYSTEM_ID = "blackbirdsfoundry";
-export const SYSTEM_VERSION = "0.6.3";
+export const SYSTEM_VERSION = "0.6.4";
 
 /** The seven Primary Attributes (p.73–74). */
 export const ATTRIBUTES = {
@@ -329,3 +329,29 @@ export const DEGRADATION_EFFECTS = [
   "Frail: weapons −2 Damage; armor −2 Damage Threshold (min 0). Patronage −2 to acquire.",
   "Ruined: weapons roll Conjury dice (d4, no explosion) instead of d6, Bane dice become d6, −10 to hit; armor −4 Damage Threshold (min 0). Degrading again destroys it."
 ];
+
+/* ------------------------------------------------------------------ */
+/*  Rich text: fields edited in the sheet's rich-text boxes. Older     */
+/*  worlds may still hold plain text, which is escaped instead.        */
+/* ------------------------------------------------------------------ */
+const isHTML = s => /<[a-z][\s\S]*>/i.test(s);
+/** A rich-text field as block HTML. */
+export function richHTML(s) {
+  s = String(s ?? "").trim();
+  if (!s) return "";
+  return isHTML(s) ? s : s.split(/\n+/).map(p => `<p>${foundry.utils.escapeHTML(p)}</p>`).join("");
+}
+/** A rich-text field to run on inside a sentence: a single paragraph loses its <p>. */
+export function richInline(s) {
+  s = String(s ?? "").trim();
+  if (!s) return "";
+  if (!isHTML(s)) return foundry.utils.escapeHTML(s);
+  const one = s.match(/^<p>([\s\S]*?)<\/p>$/);
+  return one && !one[1].includes("<p") ? one[1] : s;
+}
+/** A rich-text field as plain text, for tooltips. */
+export function richPlain(s) {
+  const div = document.createElement("div");
+  div.innerHTML = richHTML(s);
+  return (div.textContent ?? "").replace(/\s+/g, " ").trim();
+}

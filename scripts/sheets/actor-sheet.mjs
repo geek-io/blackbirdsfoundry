@@ -1,13 +1,13 @@
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.3";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.4";
 import {
   SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, DAMAGE_TRACK, PERIL_TRACK, perilTrack, ANCESTRIES, SIZES,
-  OUTSIDER_STATIONS, AGREEMENTS, OUTSIDER_KNOWLEDGE, DEGRADATION, DEGRADATION_EFFECTS, CONDITIONS, ACCOUTERMENT_KINDS
-} from "../config.mjs?v=0.6.3";
-import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.3";
-import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.3";
-import { spendFortune } from "../fortune.mjs?v=0.6.3";
-import { offerStartingKit } from "../kits.mjs?v=0.6.3";
-import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.3";
+  OUTSIDER_STATIONS, AGREEMENTS, OUTSIDER_KNOWLEDGE, DEGRADATION, DEGRADATION_EFFECTS, CONDITIONS, ACCOUTERMENT_KINDS, richHTML, richInline, richPlain
+} from "../config.mjs?v=0.6.4";
+import { rollSkill, rollAttribute, rollAttack, castVitiation, castSpell, promptTrack, rangeText, pythonicLiturgy } from "../rolls.mjs?v=0.6.4";
+import { spendFate, reclaimFate, resolveResonance, rekindle } from "../fate.mjs?v=0.6.4";
+import { spendFortune } from "../fortune.mjs?v=0.6.4";
+import { offerStartingKit } from "../kits.mjs?v=0.6.4";
+import { rule15, getTokens, clearTokens, onFirePool, promptFlames, douse } from "../rules15.mjs?v=0.6.4";
 
 /** A Sigil (Sigils for Blackbirds): a Talent that holds its slot for good. */
 export const isSigil = item => item?.type === "talent" && (item.flags?.blackbirdsfoundry?.sigil || /^Sigil of /i.test(item.name));
@@ -506,10 +506,11 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     const desc = await TextEditor().enrichHTML(sys.description ?? "", { relativeTo: item });
     const bits = [];
     if (sys.prerequisite) bits.push(`<p class="bb-sub">Prerequisite: ${esc(sys.prerequisite)}</p>`);
-    if (sys.effect) bits.push(`<p>${esc(sys.effect)}</p>`);
-    if (item.type === "technique") for (const a of sys.abilities ?? []) bits.push(`<p><strong>✠ ${esc(a.name)}</strong>${a.cost || a.type ? ` (${esc([a.cost, a.type].filter(Boolean).join(", "))})` : ""}: ${esc(a.text)}</p>`);
+    if (sys.flavor) bits.push(`<div class="bb-flavor-text">${richHTML(sys.flavor)}</div>`);
+    if (sys.effect) bits.push(richHTML(sys.effect));
+    if (item.type === "technique") for (const a of sys.abilities ?? []) bits.push(`<p><strong>✠ ${esc(a.name)}</strong>${a.cost || a.type ? ` (${esc([a.cost, a.type].filter(Boolean).join(", "))})` : ""}: ${richInline(a.text)}</p>`);
     if (sys.distance || sys.duration) bits.push(`<p class="bb-sub">${[sys.distance && `Distance: ${esc(sys.distance)}`, sys.duration && `Duration: ${esc(sys.duration)}`].filter(Boolean).join(" · ")}</p>`);
-    if (item.type === "vitiation") for (const k of ["imp", "villein", "lord"]) if (sys.levels?.[k]) bits.push(`<p><strong>${OUTSIDER_STATIONS[k]}:</strong> ${esc(sys.levels[k])}</p>`);
+    if (item.type === "vitiation") for (const k of ["imp", "villein", "lord"]) if (sys.levels?.[k]) bits.push(`<p><strong>${OUTSIDER_STATIONS[k]}:</strong> ${richInline(sys.levels[k])}</p>`);
     const body = bits.join("") + desc;
     const html = `${body.trim() ? body : `<p class="bb-empty">Nothing is written of it.</p>`}<p class="bb-summary-links"><a data-action="itemChat"><i class="ra ra-speech-bubble"></i> Send to chat</a> <a data-action="itemEdit"><i class="ra ra-quill-ink"></i> Open</a></p>`;
     let el;
@@ -534,7 +535,8 @@ class BlackbirdsBaseActorSheet extends HandlebarsApplicationMixin(foundry.applic
     const TE = TextEditor();
     const desc = await TE.enrichHTML(item.system.description ?? "", { relativeTo: item });
     let extra = "";
-    if (item.type === "technique") extra = item.system.abilities.map(a => `<p><strong>✠ ${esc(a.name)}</strong>${a.cost || a.type ? ` (${esc([a.cost, a.type].filter(Boolean).join(", "))})` : ""}: ${esc(a.text)}</p>`).join("");
+    if (item.system.flavor) extra += `<div class="bb-flavor-text">${richHTML(item.system.flavor)}</div>`;
+    if (item.type === "technique") extra += item.system.abilities.map(a => `<p><strong>✠ ${esc(a.name)}</strong>${a.cost || a.type ? ` (${esc([a.cost, a.type].filter(Boolean).join(", "))})` : ""}: ${richInline(a.text)}</p>`).join("");
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.document }),
       content: `<div class="bb-card bb-item-card"><header><img src="${item.img}" alt=""><h3>${esc(item.name)}</h3></header>${item.system.prerequisite ? `<p class="bb-sub">Prerequisite: ${esc(item.system.prerequisite)}</p>` : ""}<div class="bb-notes">${extra}${desc}</div></div>`

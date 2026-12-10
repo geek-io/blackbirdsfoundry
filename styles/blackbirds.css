@@ -737,3 +737,21 @@ h3.bb-gm-only small { color: var(--bb-faded); font-size: 0.7rem; font-family: va
 .bb-tithe.burdened .bb-tithe-penalty { color: #d0404c; }
 /* Resizable dialogs: let the form fill the window */
 .blackbirds.application.dialog .window-content { overflow-y: auto; }
+
+/* ---------------------------------------------------------------- 0.6.4 */
+/* The resize corner sits above the window content, so it can be grabbed */
+.blackbirds.application .window-resize-handle { z-index: 3; }
+/* Item sheets: rich-text boxes; the Description takes whatever room is left */
+.bb-item-sheet .bb-item-body { display: flex; flex-direction: column; }
+.bb-item-sheet .bb-item-body > * { flex: none; }
+.bb-sheet prose-mirror.bb-rich { display: flex; flex-direction: column; min-height: 0; }
+.bb-sheet prose-mirror.bb-rich.small { --min-height: 60px; min-height: 60px; height: auto; }
+.bb-sheet prose-mirror.bb-rich.small.inactive { max-height: 220px; }
+.bb-item-sheet .bb-item-body > prose-mirror.bb-description { flex: 1 1 auto; --min-height: 180px; min-height: 180px; }
+.bb-sheet prose-mirror.bb-rich.inactive .editor-content { position: static; }
+.bb-sheet prose-mirror.bb-flavor .editor-content { font-style: italic; color: var(--bb-bone); }
+.bb-ability-editor prose-mirror.bb-rich.small { margin-top: 4px; }
+/* Flavor shown on sheets and cards */
+.bb-flavor-text { font-style: italic; color: var(--bb-bone); }
+.bb-flavor-text p { margin: 0 0 4px; }
+.bb-sheet prose-mirror.bb-rich.small:not(.inactive) { min-height: 170px; max-height: none; }

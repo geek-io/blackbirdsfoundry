@@ -2,13 +2,13 @@
  * The Charactermancer: build a Blackbird step by step (pp.41–42), save the draft to chat, let the Fateweaver review it,
  * and make it flesh in the Actors tab. Nothing is saved until Save is pressed; the chat card is the draft's home.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.3";
-import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.3";
+import { SYSTEM_ID, ATTRIBUTES, SKILLS, PATHS, TIERS, ANCESTRIES } from "../config.mjs?v=0.6.4";
+import { grantOutsiderVitiations } from "../outsiders.mjs?v=0.6.4";
 import {
   STEPS, STATUS, STARTING_RP, ATTRIBUTE_FORMULA, TIER, LINEAGE_LABEL, blankDraft, normalizeDraft, loadCatalog,
   baseAncestry, lineageOf, lineagesFor, innateGifts, choiceGifts, modifierMode, derive, validate, itemCost,
   prerequisiteSkill, rankCost, buildActorData, freeTalentTechnique
-} from "./charactermancer-rules.mjs?v=0.6.3";
+} from "./charactermancer-rules.mjs?v=0.6.4";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -141,6 +141,12 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
     if ((data?.revision ?? 0) === this.revision) return;
     if (this.dirty) {
       ui.notifications.warn(`${this.draft.name || "This draft"} was saved elsewhere; your unsaved changes here will overwrite it if you save.`);
+      // Keep the unsaved edits, but follow the card's status (submitted, withdrawn, approved) so the buttons are right.
+      if (data?.status && data.status !== this.status) {
+        this.status = data.status;
+        this.history = foundry.utils.deepClone(data.history ?? this.history);
+        this.render();
+      }
       return;
     }
     this.#load(message);
@@ -643,6 +649,15 @@ export class Charactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onApprove() {
     if (!this.isGM) return;
+    // Only a Blackbird out for review can be approved. Check the card itself: the player may have withdrawn it
+    // since this window was opened.
+    const live = cardData(this.message)?.status ?? "draft";
+    if (live !== "review") {
+      if (live !== this.status) { this.status = live; this.history = foundry.utils.deepClone(cardData(this.message)?.history ?? this.history); this.render(); }
+      return ui.notifications.warn(live === "draft" && this.history.at(-1)?.note === "Withdrawn from review"
+        ? "The player withdrew this Blackbird from review. It can be approved once they submit it again."
+        : "Only a Blackbird submitted for review can be approved.");
+    }
     const v = validate(this.#catalog, this.draft);
     if (v.errors.length) {
       const ok = await DialogV2.confirm({ window: { resizable: true, title: "Approve with problems?" }, content: `<p>${v.errors.length} problem${v.errors.length === 1 ? "" : "s"} remain. Approve anyway?</p>` });

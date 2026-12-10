@@ -1,4 +1,4 @@
-import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.3";
+import { SYSTEM_ID, SERVITOR_TECHNIQUES } from "./config.mjs?v=0.6.4";
 
 /**
  * Outsiders (p.258–262, 352–379).
@@ -133,4 +133,50 @@ export async function migrateSingleTithe() {
   for (const scene of game.scenes) for (const token of scene.tokens) if (!token.actorLink) await fix(token.actor);
   await game.settings.set(SYSTEM_ID, "singleTitheMigrated", true);
   if (count) ui.notifications.info(`Blackbirds: Tithe is now one score. Added up the Tithe of ${count} Blackbird${count === 1 ? "" : "s"}.`);
+}
+
+/**
+ * One-time migration (0.6.4): the italic Flavor that opened an item's description moves into its Flavor box
+ * (it was shown twice for Boons, Banes and Techniques), and the free-text boxes that are now rich-text editors
+ * get their plain text as paragraphs. World items, Actors' items and unlinked tokens. Fateweaver only.
+ */
+export async function migrateRichText() {
+  if (!game.user.isActiveGM) return;
+  if (game.settings.get(SYSTEM_ID, "richTextMigrated")) return;
+  const LEAD = /^\s*<p>\s*<em>([\s\S]*?)<\/em>\s*<\/p>\s*/;
+  const isHTML = s => /<[a-z][\s\S]*>/i.test(s);
+  const paras = s => String(s).split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${foundry.utils.escapeHTML(p)}</p>`).join("");
+  const plain = s => { const d = document.createElement("div"); d.innerHTML = s ?? ""; return (d.textContent ?? "").replace(/\s+/g, " ").trim(); };
+  const fix = item => {
+    const src = item._source.system ?? {};
+    const u = {};
+    const desc = src.description ?? "";
+    const m = desc.match(LEAD);
+    const flavor = String(src.flavor ?? "").trim();
+    if (m) {
+      const lead = m[1].trim();
+      if (!flavor || plain(flavor) === plain(lead) || plain(lead).startsWith(plain(flavor).slice(0, 60))) {
+        u["system.flavor"] = `<p>${lead}</p>`;
+        u["system.description"] = desc.slice(m[0].length);
+      }
+    }
+    if (!u["system.flavor"] && flavor && !isHTML(flavor)) u["system.flavor"] = paras(flavor);
+    const keys = { trapping: ["effect"], alignment: ["examples", "harmony", "discord", "challenges"], outsider: ["reckoning"] }[item.type] ?? [];
+    for (const k of keys) if (src[k] && !isHTML(src[k])) u[`system.${k}`] = paras(src[k]);
+    if (item.type === "vitiation") for (const k of ["imp", "villein", "lord"]) if (src.levels?.[k] && !isHTML(src.levels[k])) u[`system.levels.${k}`] = paras(src.levels[k]);
+    if (item.type === "technique" && (src.abilities ?? []).some(a => a.text && !isHTML(a.text)))
+      u["system.abilities"] = src.abilities.map(a => ({ ...a, text: a.text && !isHTML(a.text) ? paras(a.text) : a.text }));
+    return Object.keys(u).length ? { _id: item.id, ...u } : null;
+  };
+  let count = 0;
+  const world = game.items.contents.map(fix).filter(Boolean);
+  if (world.length) { await Item.updateDocuments(world); count += world.length; }
+  const actors = [...game.actors];
+  for (const scene of game.scenes) for (const token of scene.tokens) if (!token.actorLink && token.actor) actors.push(token.actor);
+  for (const actor of actors) {
+    const updates = actor.items.contents.map(fix).filter(Boolean);
+    if (updates.length) { await actor.updateEmbeddedDocuments("Item", updates); count += updates.length; }
+  }
+  await game.settings.set(SYSTEM_ID, "richTextMigrated", true);
+  if (count) ui.notifications.info(`Blackbirds: Flavor and rich text moved into place for ${count} item${count === 1 ? "" : "s"}.`);
 }

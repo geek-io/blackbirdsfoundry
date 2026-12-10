@@ -1,4 +1,4 @@
-import { SYSTEM_ID, reforgedPeril, perilMax } from "./config.mjs?v=0.6.3";
+import { SYSTEM_ID, reforgedPeril, perilMax } from "./config.mjs?v=0.6.4";
 
 /**
  * Optional rule: the Zweihänder Reforged Peril Condition Track.

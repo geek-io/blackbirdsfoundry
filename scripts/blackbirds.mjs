@@ -2,20 +2,20 @@
  * Blackbirds RPG — Foundry VTT v14 game system.
  * "To be reborn, one must die."
  */
-import { migrateOutsiderSecrets, migrateServitorTechniques, migrateSingleTithe } from "./outsiders.mjs?v=0.6.3";
-import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES } from "./config.mjs?v=0.6.3";
-import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.3";
-import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.3";
-import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.3";
-import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.3";
-import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.3";
-import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.3";
-import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.3";
-import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.3";
-import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.3";
-import { registerKitHooks } from "./kits.mjs?v=0.6.3";
-import { registerPerilSettings, registerPerilHooks } from "./peril.mjs?v=0.6.3";
-import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.3";
+import { migrateOutsiderSecrets, migrateServitorTechniques, migrateSingleTithe, migrateRichText } from "./outsiders.mjs?v=0.6.4";
+import { SYSTEM_ID, SYSTEM_VERSION, CONDITIONS, SKILLS, ATTRIBUTES, QUALITIES, richInline, richPlain } from "./config.mjs?v=0.6.4";
+import { ACTOR_MODELS, ITEM_MODELS, parseQualities } from "./data-models.mjs?v=0.6.4";
+import { BlackbirdsActor, BlackbirdsItem } from "./documents.mjs?v=0.6.4";
+import { BlackbirdSheet, WorldBeingSheet, registerAlignmentHooks } from "./sheets/actor-sheet.mjs?v=0.6.4";
+import { BlackbirdsItemSheet } from "./sheets/item-sheet.mjs?v=0.6.4";
+import { registerChatListeners, rollSkill, rollAttack } from "./rolls.mjs?v=0.6.4";
+import { registerFortuneSettings, registerFortuneSocket, renderFortunePanel, spendFortune, resetFortunePool } from "./fortune.mjs?v=0.6.4";
+import { BlackbirdsCombat, registerCombatHooks, registerTrackerAP } from "./combat.mjs?v=0.6.4";
+import { registerRules15Settings, registerRules15Hooks } from "./rules15.mjs?v=0.6.4";
+import { CompendiumBrowser, registerBrowserHooks, importRows } from "./apps/browser.mjs?v=0.6.4";
+import { registerKitHooks } from "./kits.mjs?v=0.6.4";
+import { registerPerilSettings, registerPerilHooks } from "./peril.mjs?v=0.6.4";
+import { Charactermancer, registerCharactermancerHooks, openLauncher } from "./apps/charactermancer.mjs?v=0.6.4";
 
 const T = p => `systems/${SYSTEM_ID}/templates/${p}`;
 
@@ -59,6 +59,7 @@ Hooks.once("init", () => {
   game.settings.register(SYSTEM_ID, "outsiderSecretsMigrated", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(SYSTEM_ID, "servitorKindMigrated", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(SYSTEM_ID, "singleTitheMigrated", { scope: "world", config: false, type: Boolean, default: false });
+  game.settings.register(SYSTEM_ID, "richTextMigrated", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register(SYSTEM_ID, "rerollInitiative", {
     name: "Re-roll Initiative every Round",
     hint: "Each Combat Round begins with a fresh Initiative roll for everyone (p.164). Turn off to keep the Opening Round's ladder.",
@@ -82,6 +83,8 @@ Hooks.once("init", () => {
     }).join(", ");
     return new Handlebars.SafeString(html);
   });
+  Handlebars.registerHelper("bbRich", text => richInline(text));
+  Handlebars.registerHelper("bbPlain", text => richPlain(text));
   Handlebars.registerHelper("bbRange", n => Array.from({ length: Math.max(0, Number(n) || 0) }, (_, i) => i));
 
   foundry.applications.handlebars.loadTemplates([
@@ -106,6 +109,7 @@ Hooks.once("ready", () => {
   migrateOutsiderSecrets();
   migrateServitorTechniques();
   migrateSingleTithe();
+  migrateRichText();
 });
 // The Fortune pool sits on top of the player list and follows it; who is logged in changes the next Weaving.
 Hooks.on("renderPlayers", () => renderFortunePanel());

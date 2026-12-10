@@ -41,7 +41,6 @@
       {{#if is.trapping}}
         <label>Category <input type="text" name="system.category" value="{{system.category}}"></label>
         <label>Consumable <input type="checkbox" name="system.consumable" {{checked system.consumable}}></label>
-        <label class="span2">Effect <input type="text" name="system.effect" value="{{system.effect}}"></label>
       {{/if}}
 
       {{#if (or is.talent is.technique)}}
@@ -55,13 +54,11 @@
       {{#if is.technique}}
         <label>Kind <select name="system.kind">{{selectOptions options.kind selected=system.kind}}</select></label>
         <label>Extinguished <input type="checkbox" name="system.extinguished" {{checked system.extinguished}}></label>
-        <label class="span2">Flavor <input type="text" name="system.flavor" value="{{system.flavor}}"></label>
       {{/if}}
 
       {{#if (or is.boon is.bane)}}
         <label>Ancestry <input type="text" name="system.ancestry" value="{{system.ancestry}}"></label>
         <label>Mandatory <input type="checkbox" name="system.mandatory" {{checked system.mandatory}}></label>
-        <label class="span2">Flavor <input type="text" name="system.flavor" value="{{system.flavor}}"></label>
       {{/if}}
 
       {{#if is.ancestry}}
@@ -79,21 +76,12 @@
         <label class="span2">Starting Trappings <input type="text" name="system.trappings" value="{{system.trappings}}"></label>
       {{/if}}
 
-      {{#if is.alignment}}
-        <label class="span2">Quintessential examples <textarea name="system.examples" rows="2">{{system.examples}}</textarea></label>
-        <label class="span2">Harmony <textarea name="system.harmony" rows="3">{{system.harmony}}</textarea></label>
-        <label class="span2">Discord <textarea name="system.discord" rows="3">{{system.discord}}</textarea></label>
-        <label class="span2">Challenges <textarea name="system.challenges" rows="3">{{system.challenges}}</textarea></label>
-      {{/if}}
 
       {{#if is.vitiation}}
         <label>Category <input type="text" name="system.category" value="{{system.category}}"></label>
         <label>Outsider <input type="text" name="system.outsider" value="{{system.outsider}}"></label>
         <label>Distance <input type="text" name="system.distance" value="{{system.distance}}"></label>
         <label>Duration <input type="text" name="system.duration" value="{{system.duration}}"></label>
-        <label class="span2">Imp <textarea name="system.levels.imp" rows="2">{{system.levels.imp}}</textarea></label>
-        <label class="span2">Villein <textarea name="system.levels.villein" rows="2">{{system.levels.villein}}</textarea></label>
-        <label class="span2">Lord <textarea name="system.levels.lord" rows="2">{{system.levels.lord}}</textarea></label>
       {{/if}}
 
       {{#if is.spell}}
@@ -110,7 +98,6 @@
         <label>Domains <input type="text" name="system.domains" value="{{system.domains}}"></label>
         <label class="span2" data-tooltip="Comma-separated. Dropping this Outsider on a sheet brings every Vitiation of these Remnants, plus the Common ones.">Remnants <input type="text" name="system.remnants" value="{{system.remnants}}" placeholder="e.g. Deceit, Esotaria"></label>
         <label class="span2">Vitiations granted <input type="text" name="system.vitiations" value="{{system.vitiations}}"></label>
-        {{#if isGM}}<label class="span2 bb-gm-only" data-tooltip="Only the Fateweaver sees this">Reckoning <input type="text" name="system.reckoning" value="{{system.reckoning}}"></label>{{/if}}
       {{/if}}
 
       {{#if is.trait}}
@@ -154,6 +141,11 @@
     </div>
     {{/if}}
 
+    {{#each richFields}}
+    <h3 class="bb-section {{cls}}">{{label}}{{#if hint}} <small>{{hint}}</small>{{/if}}</h3>
+    <prose-mirror class="bb-rich {{size}} {{cls}}" name="{{name}}" value="{{value}}" toggled>{{{enriched}}}</prose-mirror>
+    {{/each}}
+
     {{#if is.technique}}
     <h3 class="bb-section">Abilities <a class="bb-add" data-action="addAbility"><i class="ra ra-health"></i></a></h3>
     <ol class="bb-ability-editor">
@@ -166,18 +158,18 @@
           <label class="bb-inline"><input type="checkbox" name="system.abilities.{{index}}.extinguish" {{checked extinguish}}> Extinguish</label>
           <a data-action="removeAbility" data-index="{{index}}"><i class="ra ra-cancel"></i></a>
         </div>
-        <textarea name="system.abilities.{{index}}.text" rows="3">{{text}}</textarea>
+        <prose-mirror class="bb-rich small" name="system.abilities.{{index}}.text" value="{{text}}" toggled>{{{enrichedText}}}</prose-mirror>
       </li>
       {{/each}}
     </ol>
     {{/if}}
 
     <h3 class="bb-section">Description</h3>
-    <prose-mirror name="system.description" value="{{system.description}}" toggled>{{{enrichedDescription}}}</prose-mirror>
+    <prose-mirror class="bb-rich bb-description" name="system.description" value="{{system.description}}" toggled>{{{enrichedDescription}}}</prose-mirror>
 
     {{#if (and is.outsider isGM)}}
     <h3 class="bb-section bb-gm-only"><i class="ra ra-eye-shield"></i> Fateweaver's Notes <small>Weaknesses, Allies, Enmity, Goals, Favored Reckoning. Players never see these.</small></h3>
-    <prose-mirror class="bb-gm-only" name="system.gmNotes" value="{{system.gmNotes}}" toggled>{{{enrichedGmNotes}}}</prose-mirror>
+    <prose-mirror class="bb-rich small bb-gm-only" name="system.gmNotes" value="{{system.gmNotes}}" toggled>{{{enrichedGmNotes}}}</prose-mirror>
     {{/if}}
   </section>
 </div>

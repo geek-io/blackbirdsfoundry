@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.3";
+import { ATTRIBUTES, SKILLS, PERIL_TRACK, perilTrack, PATHS, TIERS, TIER_KEYS } from "./config.mjs?v=0.6.4";
 
 const { fields } = foundry.data;
 const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
@@ -217,7 +217,8 @@ export class WorldBeingData extends CharacterBase {
 
 class ItemBase extends foundry.abstract.TypeDataModel {
   static defineSchema() {
-    return { description: html(), source: str("") };
+    // Flavor (rich text): the italic lead-in the book prints before an item's rules.
+    return { description: html(), flavor: html(), source: str("") };
   }
 }
 
@@ -296,7 +297,6 @@ export class TechniqueData extends ItemBase {
       tier: num(1, { min: 1, max: 3 }),
       prerequisite: str(""),
       cost: num(2, { min: 0, max: 9 }),
-      flavor: str(""),
       abilities: new fields.ArrayField(new fields.SchemaField({
         name: str(""),
         cost: str(""),
@@ -312,7 +312,7 @@ export class TechniqueData extends ItemBase {
 
 export class BoonData extends ItemBase {
   static defineSchema() {
-    return { ...super.defineSchema(), ancestry: str(""), mandatory: bool(false), flavor: str("") };
+    return { ...super.defineSchema(), ancestry: str(""), mandatory: bool(false) };
   }
 }
 export class BaneData extends BoonData {}

@@ -11,6 +11,14 @@ A Foundry VTT v14 game system for *Blackbirds*, the grim & perilous dark fantasy
 All my work is always free, but a little bit of help is always appreciated!  
 <a href="https://patreon.com/geekioshow"><img src="assets/Patreon-Logo.png" alt="All my work is always free, but a little bit of help is always appreciated" width="240"></a>
 
+# v 0.6.4
+
+- **Every window can be resized from its corner.** The bottom-right handle was hidden under the window's content; it can be grabbed again.
+- **Item sheets fill their window.** The Description box grows to take the empty space.
+- **Rich-text boxes.** Flavor, a trapping's Effect, an Alignment's texts, a Vitiation's Imp/Villein/Lord powers, a Technique's ability text and an Outsider's Reckoning are rich-text editors, like the Description.
+- **Flavor text in its own box.** Every item has a Flavor box, filled from the book's italic lead-in: Boons, Banes, Techniques, Spells and Vitiations. The lead-in is no longer repeated at the top of the Description. Existing worlds are moved over once, on the Fateweaver's next login. Flavor also shows when an item is unfolded on a sheet or sent to chat.
+- **Approving in the Charactermancer.** The Fateweaver can only approve a Blackbird that is out for review. A Blackbird the player has withdrawn cannot be approved, even from a window opened before the withdrawal.
+
 # v 0.6.3
 
 - **Tithe is one score.** A Blackbird has a single Tithe, owed to the Outsiders as a whole, as the book has it. It is no longer kept per Outsider, and a nephilim's Profane Geas counts in the same score. The Theurgy tab shows it with −/+, Sunset and Reckoning. Existing worlds are added up once, on the Fateweaver's next login.
